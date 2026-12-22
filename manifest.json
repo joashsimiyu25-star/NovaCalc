@@ -1,0 +1,25 @@
+{
+    "name": "NovaCalc - Ultimate Calculator",
+    "short_name": "NovaCalc",
+    "description": "Smart calculator and everyday tools in one app.",
+    "start_url": "./calculator.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#0f0f1a",
+    "theme_color": "#7c3aed",
+    "icons": [
+        {
+            "src": "./icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "./icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

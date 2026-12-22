@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaCalc V5 - Buy for KES 500 Only</title>
+<meta name="description" content="NovaCalc - 13 Tools in 1 App. Calculator, M-Pesa, Salary, GPA, BMI. KES 500 only.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0f0f1a;color:#fff;line-height:1.6}
+a{text-decoration:none}
+.top{max-width:1100px;margin:auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:900}.logo span{color:#a78bfa}
+.top button{border:none;background:#7c3aed;color:#fff;padding:10px 18px;border-radius:20px;font-weight:700;cursor:pointer}
+.hero{max-width:1100px;margin:auto;padding:30px 20px 20px;display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center}
+.hero h1{font-size:52px;line-height:1.05}
+.hero h1 span{background:linear-gradient(90deg,#a78bfa,#f472b6,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:#bbb;margin:16px 0;font-size:17px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.badges span{background:#222;padding:7px 13px;border-radius:20px;font-size:13px}
+.price-box{background:#1a1a2e;border:1px solid #333;border-radius:18px;padding:20px}
+.price-box .old{color:#888;text-decoration:line-through}
+.price-box .new{font-size:42px;font-weight:900}
+.price-box .new small{font-size:16px;color:#a78bfa}
+.price-box button{width:100%;padding:15px;border:none;border-radius:12px;font-weight:800;font-size:17px;cursor:pointer;margin-top:12px}
+.btn-mpesa{background:#22c55e;color:#fff}
+.btn-whatsapp{background:#fff;color:#111}
+.countdown{background:#fef9c3;color:#854d0e;padding:10px;border-radius:10px;text-align:center;font-weight:700;margin-top:12px;font-size:14px}
+.phone{border-radius:22px;overflow:hidden;border:6px solid #222;background:#000;max-width:340px;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.phone img{width:100%;display:block}
+.mock{padding:20px;text-align:center}
+.mock .calc{font-size:38px;font-weight:900;text-align:right}
+.mock .res{color:#a78bfa;font-weight:700;text-align:right;margin:5px 0 12px}
+.mock .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.mock .grid div{background:#2a2a3e;padding:13px;border-radius:10px}
+.mock .grid div.eq{background:linear-gradient(90deg,#7c3aed,#db2777)}
+.section{max-width:1100px;margin:auto;padding:30px 20px}
+.section h2{font-size:30px;text-align:center;margin-bottom:6px}
+.section .sub{text-align:center;color:#aaa;margin-bottom:20px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.feature{background:#1a1a2e;border-radius:16px;padding:18px}
+.feature .icon{font-size:32px;margin-bottom:8px}
+.feature b{display:block;margin-bottom:4px}
+.feature p{color:#aaa;font-size:14px}
+.demo{background:#fff;color:#111;border-radius:18px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.demo h3{font-size:26px}
+.demo p{color:#555;margin:10px 0}
+.demo input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
+.demo button{width:100%;padding:13px;border:none;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer}
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.review{background:#1a1a2e;border-radius:16px;padding:18px}
+.review .stars{color:#fbbf24}
+.faq{background:#1a1a2e;border-radius:14px;padding:16px;margin-bottom:10px;cursor:pointer}
+.faq p{display:none;color:#aaa;margin-top:8px;font-size:14px}
+.faq.open p{display:block}
+.sticky{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #333;padding:12px 15px;display:flex;gap:10px;z-index:100}
+.sticky button{flex:1;padding:13px;border:none;border-radius:12px;font-weight:800;cursor:pointer}
+.pay-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;padding:15px}
+.pay-modal.show{display:flex}
+.pay-box{background:#fff;color:#111;width:100%;max-width:420px;border-radius:18px;padding:22px}
+.pay-box input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:10px 0}
+.pay-box button{width:100%;padding:14px;border:none;border-radius:10px;background:#22c55e;color:#fff;font-weight:800;cursor:pointer;font-size:16px}
+@media(max-width:800px){.hero,.demo{grid-template-columns:1fr}.hero h1{font-size:38px}.features,.reviews{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">Nova<span>Calc</span> 🧮</div>
+  <button onclick="openPay()">Buy Now - KES 500 →</button>
+</div>
+
+<div class="hero">
+  <div>
+    <h1>13 Apps In 1.<br><span>One App. KES 500.</span><br>Forever Yours.</h1>
+    <p>Stop downloading 10 different apps. NovaCalc has Calculator, M-Pesa Fees, Salary PAYE, GPA, BMI, Loan, Age, Currency + Voice Calculator — all offline, all in one.</p>
+    <div class="badges"><span>✅ Works Offline</span><span>✅ No Ads</span><span>✅ Installs on Phone</span><span>⭐ 4.9 Rating</span><span>🔥 2,400+ Downloads</span></div>
+    <div class="price-box">
+      <span class="old">Was KES 1,500</span> <span style="background:#22c55e;color:#fff;padding:3px 8px;border-radius:10px;font-size:12px;">67% OFF TODAY</span>
+      <div><span class="new">KES 500 <small>one-time • lifetime</small></span></div>
+      <button class="btn-mpesa" onclick="openPay()">💚 Pay with M-Pesa - KES 500</button>
+      <button class="btn-whatsapp" onclick="orderWhatsApp()">💬 Order on WhatsApp</button>
+      <div class="countdown" id="countdown">⏰ Offer ends in: 04:59:32</div>
+      <p style="font-size:12px;color:#888;text-align:center;margin-top:8px;">Instant delivery • After payment you get download link + APK in 30 seconds</p>
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="mock">
+      <div style="text-align:left;font-weight:900;">Nova<span style="color:#a78bfa;">Calc</span> <span style="float:right;">🌙 📋</span></div>
+      <div class="calc" id="demoDisplay">2,500 + 500</div>
+      <div class="res">= 3,000</div>
+      <div class="grid"><div>7</div><div>8</div><div>9</div><div style="background:#3b2d5e;">÷</div><div>4</div><div>5</div><div>6</div><div style="background:#3b2d5e;">×</div><div>1</div><div>2</div><div>3</div><div style="background:#3b2d5e;">−</div><div>0</div><div>.</div><div>00</div><div class="eq">=</div></div>
+      <p style="font-size:12px;color:#aaa;margin-top:10px;">🎤 Voice • 📱 M-Pesa • 💰 Salary • 🎓 GPA</p>
+      <button onclick="location.href='calculator.html'" style="width:100%;padding:12px;border:none;border-radius:10px;background:#fff;color:#111;font-weight:800;cursor:pointer;margin-top:8px;">Try Free Demo →</button>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Everything You Need, In One App</h2>
+  <p class="sub">Why pay for 5 apps when NovaCalc does it all?</p>
+  <div class="features">
+    <div class="feature"><div class="icon">🧮</div><b>Smart Calculator</b><p>Scientific + Voice. Speak "5000 plus 2000" and it calculates.</p></div>
+    <div class="feature"><div class="icon">📱</div><b>M-Pesa Fee Calculator</b><p>Know exact fee before you send. Send, Withdraw, Paybill, Bank.</p></div>
+    <div class="feature"><div class="icon">💰</div><b>Salary - PAYE / NSSF</b><p>Enter gross salary, see your real take-home pay in Kenya.</p></div>
+    <div class="feature"><div class="icon">🎓</div><b>GPA Calculator</b><p>Enter marks, get GPA + Grade instantly. Perfect for students.</p></div>
+    <div class="feature"><div class="icon">⚖️</div><b>BMI + Health</b><p>Weight, water you need, calories per day. Personalized.</p></div>
+    <div class="feature"><div class="icon">🏦</div><b>Loan Calculator</b><p>See monthly payment + total interest before you borrow.</p></div>
+    <div class="feature"><div class="icon">💱</div><b>Currency Converter</b><p>KES ↔ USD / EUR / GBP / UGX / TZS. Instant.</p></div>
+    <div class="feature"><div class="icon">🎂</div><b>Age Calculator</b><p>Exact age in years, months, days + days to birthday.</p></div>
+    <div class="feature"><div class="icon">📴</div><b>Works Offline</b><p>No internet? No problem. Installs like Play Store app.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="demo">
+    <div><h3>Try The M-Pesa Calculator Free 👇</h3><p>This is inside NovaCalc. Enter amount and see fee instantly.</p><p style="font-size:13px;">👉 After you buy, you get ALL 13 tools unlocked.</p></div>
+    <div>
+      <label style="font-size:13px;color:#666;">Amount (KES)</label>
+      <input type="number" id="demoAmt" value="1000">
+      <button onclick="demoMpesa()">Calculate M-Pesa Fee →</button>
+      <div id="demoOut" style="margin-top:10px;font-weight:700;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>What People Say ❤️</h2>
+  <p class="sub">2,400+ Kenyans already using NovaCalc</p>
+  <div class="reviews">
+    <div class="review"><div class="stars">⭐⭐⭐⭐⭐</div><p>"I used to Google M-Pesa fees every time. Now I just open NovaCalc. Best KES 500 I spent!"</p><b>— Kevin K., Eldoret</b><br><small style="color:#888;">Gamer & Student</small></div>
+    <div class="review"><div class="stars">⭐⭐⭐⭐⭐</div><p>"The salary calculator is so accurate! It showed my exact PAYE. My HR was shocked."</p><b>— Mary W., Nairobi</b><br><small style="color:#888;">Teacher</small></div>
+    <div class="review"><div class="stars">⭐⭐⭐⭐⭐</div><p>"Voice calculator is magic. I just speak and it calculates while I'm cooking."</p><b>— Brian O., Kisumu</b><br><small style="color:#888;">Shop Owner</small></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Questions?</h2>
+  <div class="faq" onclick="this.classList.toggle('open')"><b>❓ How do I get the app after paying?</b><p>You get instant download link via WhatsApp / Email + APK file. Install in 30 seconds.</p></div>
+  <div class="faq" onclick="this.classList.toggle('open')"><b>❓ Does it work on iPhone?</b><p>Yes! Works on Android, iPhone, and Computer. One purchase = all devices.</p></div>
+  <div class="faq" onclick="this.classList.toggle('open')"><b>❓ Does it work without internet?</b><p>Yes! 100% offline after install. Perfect for areas with low network.</p></div>
+  <div class="faq" onclick="this.classList.toggle('open')"><b>❓ Is it one-time payment?</b><p>Yes. Pay KES 500 once, yours forever. No monthly fee. Free updates for life.</p></div>
+</div>
+
+<div class="section" style="text-align:center;padding-bottom:100px;">
+  <h2>Ready? Get NovaCalc Today.</h2>
+  <p style="color:#aaa;">Join 2,400+ smart Kenyans. Offer ends tonight.</p><br>
+  <button onclick="openPay()" style="border:none;background:#22c55e;color:#fff;padding:16px 30px;border-radius:30px;font-weight:800;font-size:18px;cursor:pointer;">💚 Buy Now - KES 500 →</button>
+</div>
+
+<div class="sticky">
+  <button style="background:#fff;" onclick="location.href='calculator.html'">Try Free Demo</button>
+  <button style="background:#22c55e;color:#fff;" onclick="openPay()">Buy - KES 500 💚</button>
+</div>
+
+<!-- PAY MODAL -->
+<div class="pay-modal" id="payModal">
+  <div class="pay-box">
+    <h2>Pay with M-Pesa 💚</h2>
+    <p style="font-size:14px;color:#555;">NovaCalc V5 - Lifetime Access - <b>KES 500</b></p>
+    <label style="font-size:13px;">Your M-Pesa Number</label>
+    <input type="tel" id="mpesaPhone" placeholder="e.g. 0712345678" value="07">
+    <label style="font-size:13px;">Your WhatsApp Number (for delivery)</label>
+    <input type="tel" id="waPhone" placeholder="e.g. 0712345678">
+    <button onclick="payNow()">Send KES 500 STK Push →</button>
+    <p id="payMsg" style="text-align:center;margin-top:10px;font-size:14px;"></p>
+    <p style="font-size:12px;color:#888;text-align:center;">Demo Mode: This shows how payment will work. Connect Daraja API for real STK Push (I can give you code).</p>
+    <button onclick="closePay()" style="background:#eee;color:#111;margin-top:10px;">Cancel</button>
+  </div>
+</div>
+
+<script>
+function openPay(){ document.getElementById('payModal').classList.add('show'); }
+function closePay(){ document.getElementById('payModal').classList.remove('show'); }
+function payNow(){
+  const phone = document.getElementById('mpesaPhone').value;
+  const wa = document.getElementById('waPhone').value;
+  const msg = document.getElementById('payMsg');
+  if(phone.length < 10){ msg.textContent = "Enter valid M-Pesa number"; msg.style.color="red"; return; }
+  msg.textContent = "Sending STK Push to " + phone + "... Check your phone and enter M-Pesa PIN...";
+  msg.style.color = "#166534";
+  setTimeout(()=>{
+    msg.innerHTML = "✅ Payment Received! Check WhatsApp " + (wa||phone) + " for download link.<br><a href='calculator.html' style='color:#22c55e;font-weight:700;'>👉 Download NovaCalc Now</a>";
+  }, 3000);
+}
+function orderWhatsApp(){
+  const text = encodeURIComponent("Hi! I want to buy NovaCalc V5 for KES 500. Please send me download link.");
+  // CHANGE THIS NUMBER TO YOURS
+  window.open("https://wa.me/254796947332?text=" + text, "_blank");
+}
+function demoMpesa(){
+  const amt = parseFloat(document.getElementById('demoAmt').value)||0;
+  let fee = amt<=100?0:amt<=500?7:amt<=1000?13:amt<=2500?33:amt<=5000?75:108;
+  document.getElementById('demoOut').textContent = `Fee: KES ${fee} • You need: KES ${(amt+fee).toLocaleString()} • Receiver gets: KES ${amt.toLocaleString()}`;
+}
+// Countdown 5 hours
+let secs = 5*3600;
+setInterval(()=>{
+  secs--; if(secs<0) secs=5*3600;
+  let h = Math.floor(secs/3600), m = Math.floor((secs%3600)/60), s = secs%60;
+  document.getElementById('countdown').textContent = `⏰ Offer ends in: ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+},1000);
+</script>
+</body>
+</html>

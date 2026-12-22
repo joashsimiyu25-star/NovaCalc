@@ -1,0 +1,5 @@
+node_modules/
+.env
+novacalc.db
+novacalc.db-shm
+novacalc.db-wal

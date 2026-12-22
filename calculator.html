@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="theme-color" content="#7c3aed">
+<title>NovaCalc V3 - Ultimate</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{
+    background:#0f0f1a;
+    color:#fff;
+    min-height:100dvh;
+    display:flex;
+    justify-content:center;
+    padding:8px;
+}
+.app{width:100%;max-width:500px}
+.header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px}
+.logo{font-size:26px;font-weight:900}.logo span{color:#a78bfa}
+.logo small{display:block;font-size:11px;color:#aaa;letter-spacing:1px}
+.top-btns button{border:none;background:#222;padding:9px 12px;border-radius:20px;color:#fff;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:none;padding:10px 13px;border-radius:20px;cursor:pointer;font-weight:700;background:#222;color:#fff;font-size:12.5px;white-space:nowrap}
+.tabs button.active{background:linear-gradient(90deg,#7c3aed,#db2777)}
+.card{background:#1a1a2e;border-radius:18px;padding:16px}
+#preview{text-align:right;color:#aaa;min-height:20px;font-size:14px}
+#display{width:100%;background:transparent;border:none;color:#fff;font-size:36px;font-weight:800;text-align:right;outline:none;padding:6px 0}
+#result{text-align:right;color:#a78bfa;font-size:19px;font-weight:700;min-height:24px}
+.row{display:flex;gap:7px;margin-top:7px}
+.row button{
+    flex:1;
+    padding:11px 4px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    cursor:pointer;
+    font-weight:600;
+    background:#2a2a3e;
+    color:#fff;
+}
+.row button:active{transform:scale(.96)}
+.row button.op{background:#3b2d5e;color:#c4b5fd}
+.row button.equal{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff}
+.row button.clear{background:#ff4757}
+.row button.sci{background:#222;color:#fbbf24;font-size:13px}
+.small{font-size:12px;color:#aaa;text-align:center;margin-top:9px}
+.panel{display:none;background:#1a1a2e;border-radius:18px;padding:16px}
+.panel.show{display:block}
+.panel h3{margin-bottom:10px}
+.panel label{display:block;font-size:13px;color:#aaa;margin:10px 0 5px}
+.panel input,.panel select,.panel textarea{width:100%;padding:12px;border:1px solid #333;background:#222;color:#fff;border-radius:10px;outline:none;font-size:15px}
+.panel textarea{height:70px;resize:none}
+.panel button{width:100%;padding:12px;border:none;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer;margin-top:8px}
+.panel button.secondary{background:#333}
+.out{margin-top:12px;background:#222;border-radius:12px;padding:14px;line-height:1.6;font-size:15px}
+.out .big{font-size:22px;font-weight:800}
+.badge{display:inline-block;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-top:6px}
+.green{background:#dcfce7;color:#166534}.yellow{background:#fef9c3;color:#854d0e}.orange{background:#ffedd5;color:#9a3412}.red{background:#fee2e2;color:#991b1b}.purple{background:#ede9fe;color:#5b21b6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.history-item{background:#222;padding:10px 12px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.history-item button{width:auto;padding:6px 10px;background:#333;font-size:12px;margin:0}
+.subject-row{display:flex;gap:8px;margin-bottom:8px}
+.subject-row input{flex:1}.subject-row select{width:90px}
+.stopwatch{font-size:48px;font-weight:900;text-align:center;margin:10px 0;letter-spacing:2px}
+.timer-btns{display:flex;gap:8px}
+body.light{background:#f2f2f7;color:#111}
+body.light .card,body.light .panel{background:#fff;color:#111}
+body.light #display{color:#111}
+body.light .row button{background:#eee;color:#111}
+body.light .tabs button,body.light .top-btns button{background:#ddd;color:#111}
+body.light .panel input,body.light .panel select,body.light .panel textarea{background:#f2f2f7;color:#111}
+body.light .out,body.light .history-item{background:#f2f2f7}
+/* NovaCalc responsive calculator layout */
+
+@media (min-width: 600px) {
+    #calcTab .row {
+        gap: 6px;
+        margin-top: 5px;
+    }
+
+    #calcTab .row button {
+        padding: 9px 4px;
+        font-size: 15px;
+    }
+
+    #calcTab .row button.sci {
+        font-size: 12px;
+    }
+
+    #display {
+        font-size: 30px;
+        padding: 3px 0;
+    }
+
+    #preview {
+        min-height: 16px;
+    }
+
+    #result {
+        min-height: 20px;
+        font-size: 17px;
+    }
+
+    #calcTab {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+<div class="logo">Nova<span>Calc</span> <small> ADVANCED • ULTIMATE  • ALL-IN-ONE</small></div>
+<div class="top-btns"><button onclick="toggleTheme()" id="themeBtn">🌙</button><button onclick="copyResult()">📋</button></div>
+</div>
+
+<div class="tabs">
+<button class="active" onclick="showTab('calc',this)">🧮 Calc</button>
+<button onclick="showTab('currency',this)">💱 Currency</button>
+<button onclick="showTab('bmi',this)">⚖️ BMI</button>
+<button onclick="showTab('age',this)">🎂 Age</button>
+<button onclick="showTab('loan',this)">🏦 Loan</button>
+<button onclick="showTab('mpesa',this)">📱 M-Pesa</button>
+<button onclick="showTab('gpa',this)">🎓 GPA</button>
+<button onclick="showTab('health',this)">💧 Health</button>
+<button onclick="showTab('salary',this)">💰 Salary</button>
+<button onclick="showTab('shop',this)">🛍️ Shop</button>
+<button onclick="showTab('unit',this)">📏 Units</button>
+<button onclick="showTab('tools',this)">⏱️ Tools</button>
+<button onclick="showTab('history',this)">🕘 History</button>
+</div>
+
+<!-- CALC -->
+<div class="card" id="calcTab">
+<div id="preview"></div><input id="display" readonly value="0"><div id="result">= 0</div>
+<div class="row"><button class="sci" onclick="add('sin(')">sin</button><button class="sci" onclick="add('cos(')">cos</button><button class="sci" onclick="add('tan(')">tan</button><button class="sci" onclick="add('Math.sqrt(')">√</button></div>
+<div class="row"><button class="sci" onclick="add('**2')">x²</button><button class="sci" onclick="add('**')">xʸ</button><button class="sci" onclick="add('Math.PI')">π</button><button class="sci" onclick="add('%')">%</button></div>
+<div class="row"><button class="clear" onclick="clearAll()">C</button><button class="op" onclick="back()">⌫</button><button class="op" onclick="add('(')">(</button><button class="op" onclick="add(')')">)</button></div>
+<div class="row"><button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button class="op" onclick="add('/')">÷</button></div>
+<div class="row"><button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button class="op" onclick="add('*')">×</button></div>
+<div class="row"><button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button class="op" onclick="add('-')">−</button></div>
+<div class="row"><button onclick="add('0')">0</button><button onclick="add('.')">.</button><button onclick="add('00')">00</button><button class="op" onclick="add('+')">+</button></div>
+<div class="row"><button onclick="add('Math.log10(')">log</button><button onclick="add('!')">n!</button><button class="equal" style="flex:2" onclick="calculate()">=</button></div>
+<div style="display:flex;gap:8px;margin-top:10px;">
+  <button onclick="startVoice()" id="voiceBtn" title="Voice Calculator" aria-label="Start voice calculation" style="flex:1;padding:14px;border:none;border-radius:12px;background:#ff2d55;color:#fff;font-weight:700;cursor:pointer;font-size:22px;">🎙️</button>
+  <button onclick="speakResult()" style="flex:1;padding:14px;border:none;border-radius:12px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;">🔊 Hear Result</button>
+</div>
+<p class="small" id="voiceStatus"></p>
+<p class="small">Keyboard supported • Enter = Calculate</p>
+</div>
+
+<!-- CURRENCY -->
+<div class="panel" id="currencyTab">
+    <h3>💱 Currency Converter</h3>
+
+    <label>Amount</label>
+    <input type="number" id="currAmount" value="1000" min="0" step="any">
+
+    <div class="grid2">
+        <div>
+            <label>From</label>
+            <select id="fromCurr">
+                <option value="KES">KES 🇰🇪</option>
+                <option value="USD">USD 🇺🇸</option>
+                <option value="EUR">EUR 🇪🇺</option>
+                <option value="GBP">GBP 🇬🇧</option>
+                <option value="UGX">UGX 🇺🇬</option>
+                <option value="TZS">TZS 🇹🇿</option>
+            </select>
+        </div>
+
+        <div>
+            <label>To</label>
+            <select id="toCurr">
+                <option value="USD">USD 🇺🇸</option>
+                <option value="KES">KES 🇰🇪</option>
+                <option value="EUR">EUR 🇪🇺</option>
+                <option value="GBP">GBP 🇬🇧</option>
+                <option value="UGX">UGX 🇺🇬</option>
+                <option value="TZS">TZS 🇹🇿</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="convertCurrency()">Convert →</button>
+
+    <button class="secondary" onclick="refreshCurrencyRates()">
+        🔄 Refresh Rates
+    </button>
+
+    <p class="small" id="currencyStatus">
+        Loading exchange rates...
+    </p>
+
+    <div class="out" id="currResult" style="display:none"></div>
+
+    <p class="small">
+        Exchange rates provided by
+        <a href="https://www.exchangerate-api.com"
+           target="_blank"
+           rel="noopener noreferrer">
+            ExchangeRate-API
+        </a>.
+    </p>
+</div>
+
+<!-- BMI -->
+<div class="panel" id="bmiTab"><h3>⚖️ BMI Calculator</h3><label>Weight (KG)</label><input type="number" id="bmiWeight" placeholder="65"><label>Height (CM)</label><input type="number" id="bmiHeight" placeholder="170"><button onclick="calcBMI()">Calculate BMI →</button><div class="out" id="bmiResult" style="display:none"></div></div>
+
+<!-- AGE -->
+<div class="panel" id="ageTab"><h3>🎂 Age Calculator</h3><label>Date of Birth</label><input type="date" id="dobInput"><button onclick="calcAge()">Calculate Age →</button><div class="out" id="ageResult" style="display:none"></div><button class="secondary" onclick="daysToBirthday()">Days to Birthday</button><div class="out" id="birthdayResult" style="display:none"></div></div>
+
+<!-- LOAN -->
+<div class="panel" id="loanTab"><h3>🏦 Loan Calculator</h3><label>Loan Amount (KES)</label><input type="number" id="loanAmount" value="50000"><label>Interest % / year</label><input type="number" id="loanRate" value="12"><label>Months</label><input type="number" id="loanMonths" value="12"><button onclick="calcLoan()">Calculate →</button><div class="out" id="loanResult" style="display:none"></div></div>
+
+<!-- MPESA -->
+<div class="panel" id="mpesaTab"><h3>📱 M-Pesa Fee Calculator</h3><label>Amount (KES)</label><input type="number" id="mpesaAmount" value="1000"><label>Type</label><select id="mpesaType"><option value="send">Send Money</option><option value="withdraw">Withdraw Agent</option><option value="paybill">Paybill / Till</option><option value="bank">M-Pesa to Bank</option></select><button onclick="calcMpesa()">Calculate Fee →</button><div class="out" id="mpesaResult" style="display:none"></div></div>
+
+<!-- GPA -->
+<div class="panel" id="gpaTab">
+<h3>🎓 GPA / Grade Calculator</h3>
+<label>Choose Grading System</label>
+
+<select id="gradingSystem" onchange="changeGradingSystem()">
+    <option value="cbc">CBC / CBE (KNEC)</option>
+    <option value="university">University GPA</option>
+    <option value="kcse">KCSE 12-Point System</option>
+</select>
+<p id="gradingInfo" style="font-size:13px;color:#aaa;">
+    Select a grading system to see its grading scale.
+</p>
+<div id="subjectsList">
+<div class="subject-row">
+    <input placeholder="Subject e.g. Maths">
+
+    <input
+        type="number"
+        placeholder="Marks"
+        class="subj-mark"
+        min="0"
+        max="100"
+        step="0.01"
+    >
+
+    <input
+        type="number"
+        placeholder="Credits"
+        class="subj-credit"
+        value="3"
+        min="1"
+        max="10"
+        title="Credit hours"
+    >
+</div>
+<div class="subject-row">
+    <input placeholder="Subject e.g. Maths">
+
+    <input
+        type="number"
+        placeholder="Marks"
+        class="subj-mark"
+        min="0"
+        max="100"
+        step="0.01"
+    >
+
+    <input
+        type="number"
+        placeholder="Credits"
+        class="subj-credit"
+        value="3"
+        min="1"
+        max="10"
+        title="Credit hours"
+    >
+</div>
+<div class="subject-row">
+    <input placeholder="Subject e.g. Maths">
+
+    <input
+        type="number"
+        placeholder="Marks"
+        class="subj-mark"
+        min="0"
+        max="100"
+        step="0.01"
+    >
+
+    <input
+        type="number"
+        placeholder="Credits"
+        class="subj-credit"
+        value="3"
+        min="1"
+        max="10"
+        title="Credit hours"
+    >
+</div>
+</div>
+<button class="secondary" onclick="addSubject()">+ Add Subject</button>
+<button onclick="calcGPA()">Calculate GPA & Grade →</button>
+<div class="out" id="gpaResult" style="display:none"></div>
+</div>
+
+<!-- HEALTH -->
+<div class="panel" id="healthTab">
+<h3>💧 Health: Water + Calories</h3>
+<label>Weight (KG)</label><input type="number" id="healthWeight" placeholder="65">
+<label>Activity Level</label><select id="activity"><option value="1.2">Low - Sitting most day</option><option value="1.375" selected>Light - Walk sometimes</option><option value="1.55">Active - Exercise 3x week</option><option value="1.725">Very Active - Daily training</option></select>
+<label>Goal</label><select id="healthGoal"><option value="maintain">Maintain Weight</option><option value="lose">Lose Weight</option><option value="gain">Gain Weight / Muscle</option></select>
+<button onclick="calcHealth()">Calculate My Health →</button>
+<div class="out" id="healthResult" style="display:none"></div>
+</div>
+
+<!-- SALARY -->
+<div class="panel" id="salaryTab">
+<h3>💰 Kenya Salary - PAYE / NHIF / NSSF</h3>
+<label>Gross Salary (KES per month)</label><input type="number" id="grossSalary" placeholder="e.g. 50000" value="50000">
+<label>Allowances / Benefits (optional)</label><input type="number" id="allowance" placeholder="0" value="0">
+<button onclick="calcSalary()">Calculate Take-Home →</button>
+<div class="out" id="salaryResult" style="display:none"></div>
+<p style="font-size:12px;color:#aaa;margin-top:8px;">Uses Kenya KRA 2026 bands: 10% up to 24k, 25% up to 32,333, 30% up to 500k, 32.5% up to 800k, 35% above. NSSF 6% capped at 2,160. NHIF/SHIF approx.</p>
+</div>
+
+<!-- SHOP -->
+<div class="panel" id="shopTab">
+<h3>🛍️ Discount + Tip Calculator</h3>
+<label>Original Price (KES)</label><input type="number" id="shopPrice" placeholder="e.g. 2000" value="2000">
+<label>Discount %</label><input type="number" id="discountPct" placeholder="e.g. 20" value="20">
+<button onclick="calcDiscount()">Calculate Discount →</button>
+<div class="out" id="discountResult" style="display:none"></div>
+<hr style="border:1px solid #333;margin:16px 0;">
+<h3>🍽️ Tip Calculator</h3>
+<label>Bill Amount (KES)</label><input type="number" id="billAmount" placeholder="e.g. 1500">
+<label>Tip %</label><select id="tipPct"><option value="0">0% - No tip</option><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option></select>
+<label>Split Between How Many People?</label><input type="number" id="splitPeople" value="1">
+<button onclick="calcTip()">Calculate Tip →</button>
+<div class="out" id="tipResult" style="display:none"></div>
+</div>
+
+<!-- UNIT -->
+<div class="panel" id="unitTab">
+<h3>📏 Unit Converter</h3>
+<label>Value</label><input type="number" id="unitValue" value="1">
+<label>Type</label><select id="unitType" onchange="updateUnitOptions()"><option value="length">Length</option><option value="weight">Weight</option><option value="temp">Temperature</option></select>
+<div class="grid2"><div><label>From</label><select id="unitFrom"></select></div><div><label>To</label><select id="unitTo"></select></div></div>
+<button onclick="convertUnit()">Convert →</button><div class="out" id="unitResult" style="display:none"></div>
+</div>
+
+<!-- TOOLS -->
+<div class="panel" id="toolsTab">
+
+    <h3>⏱️ Stopwatch</h3>
+
+    <div class="stopwatch" id="stopwatchDisplay">
+        00:00.00
+    </div>
+
+    <div class="timer-btns">
+        <button onclick="startStopwatch()">Start</button>
+        <button class="secondary" id="pauseBtn" onclick="pauseStopwatch()">Pause</button>
+        <button class="secondary" onclick="resetStopwatch()">Reset</button>
+    </div>
+
+</div>
+
+<!-- HISTORY -->
+<div class="panel" id="historyTab"><h3>🕘 History</h3><div id="historyList"></div><button onclick="clearHistory()" style="background:#ff4757;">Clear History</button></div>
+</div>
+
+<script>
+// --- CALC ---
+let display=document.getElementById('display'),resultEl=document.getElementById('result'),preview=document.getElementById('preview');
+let current="",history=JSON.parse(localStorage.getItem('novacalc_history')||'[]');
+function add(v){ if(current==="0"&&!isNaN(v)) current=""; current+=v; display.value=current.replaceAll('Math.sqrt(','√(').replaceAll('Math.PI','π').replaceAll('**','^').replaceAll('*','×').replaceAll('/','÷'); liveCalc(); }
+function clearAll(){ current=""; display.value="0"; resultEl.textContent="= 0"; preview.textContent=""; }
+function back(){ current=current.slice(0,-1); display.value=current||"0"; liveCalc(); }
+// ======================================
+// NOVACALC V3 - SAFE SCIENTIFIC ENGINE
+// ======================================
+
+function factorial(n) {
+    if (!Number.isInteger(n) || n < 0 || n > 170) {
+        throw new Error("Invalid factorial");
+    }
+
+    let result = 1;
+
+    for (let i = 2; i <= n; i++) {
+        result *= i;
+    }
+
+    return result;
+}
+
+function safeEval(expression) {
+
+    expression = expression
+        .replace(/Math\.sqrt/g, "sqrt")
+        .replace(/Math\.log10/g, "log")
+        .replace(/Math\.PI/g, "PI")
+        .replace(/×/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/\s+/g, "");
+
+    const tokens = expression.match(
+    /(?:\d+(?:\.\d*)?|\.\d+)|(?:sin|cos|tan|sqrt|log|PI)|(?:\*\*)|[()+\-*/%^!]/gi
+);
+
+    if (!tokens || tokens.join("") !== expression) {
+        throw new Error("Invalid expression");
+    }
+
+    let position = 0;
+
+    function peek() {
+        return tokens[position];
+    }
+
+    function consume() {
+        return tokens[position++];
+    }
+
+    function parseExpression() {
+        let value = parseTerm();
+
+        while (peek() === "+" || peek() === "-") {
+            const operator = consume();
+            const right = parseTerm();
+
+            value = operator === "+"
+                ? value + right
+                : value - right;
+        }
+
+        return value;
+    }
+
+    function parseTerm() {
+        let value = parseUnary();
+
+        while (["*", "/", "%"].includes(peek())) {
+            const operator = consume();
+            const right = parseUnary();
+
+            if (operator === "*") value *= right;
+            if (operator === "/") value /= right;
+            if (operator === "%") value %= right;
+        }
+
+        return value;
+    }
+
+    function parseUnary() {
+        if (peek() === "+") {
+            consume();
+            return parseUnary();
+        }
+
+        if (peek() === "-") {
+            consume();
+            return -parseUnary();
+        }
+
+        return parsePower();
+    }
+
+    function parsePower() {
+        let value = parsePostfix();
+
+        if (peek() === "^" || peek() === "**") {
+            consume();
+            value = Math.pow(value, parseUnary());
+        }
+
+        return value;
+    }
+
+    function parsePostfix() {
+        let value = parsePrimary();
+
+        while (peek() === "!") {
+            consume();
+            value = factorial(value);
+        }
+
+        return value;
+    }
+
+    function parsePrimary() {
+
+        const token = consume();
+
+        if (token === undefined) {
+            throw new Error("Incomplete expression");
+        }
+
+        if (token === "(") {
+            const value = parseExpression();
+
+            if (consume() !== ")") {
+                throw new Error("Missing closing bracket");
+            }
+
+            return value;
+        }
+
+        if (!isNaN(Number(token))) {
+            return Number(token);
+        }
+
+        if (token.toUpperCase() === "PI") {
+            return Math.PI;
+        }
+
+        const functions = {
+            sin: x => Math.sin(x * Math.PI / 180),
+            cos: x => Math.cos(x * Math.PI / 180),
+            tan: x => Math.tan(x * Math.PI / 180),
+            sqrt: x => Math.sqrt(x),
+            log: x => Math.log10(x)
+        };
+
+        const name = token.toLowerCase();
+
+        if (functions[name]) {
+
+            if (consume() !== "(") {
+                throw new Error("Function requires brackets");
+            }
+
+            const argument = parseExpression();
+
+            if (consume() !== ")") {
+                throw new Error("Missing function bracket");
+            }
+
+            return functions[name](argument);
+        }
+
+        throw new Error("Invalid calculation");
+    }
+
+    const answer = parseExpression();
+
+    if (position !== tokens.length) {
+        throw new Error("Invalid expression");
+    }
+
+    if (!Number.isFinite(answer)) {
+        throw new Error("Math error");
+    }
+
+    return answer;
+}
+function liveCalc(){ if(!current) return; try{ let v=safeEval(current); if(!isNaN(v)&&isFinite(v)) resultEl.textContent="= "+Math.round(v*1000000)/1000000; }catch(e){} }
+function calculate(){ if(!current) return; try{ let v=safeEval(current); let f=Math.round(v*1000000)/1000000; preview.textContent=display.value+" ="; display.value=f; resultEl.textContent="= "+f; history.unshift(f+"  ( "+preview.textContent+" )"); if(history.length>30) history.pop(); localStorage.setItem('novacalc_history',JSON.stringify(history)); renderHistory(); current=String(f); }catch(e){ resultEl.textContent="Error!"; } }
+function renderHistory() {
+    const l = document.getElementById('historyList');
+
+    if (!history.length) {
+        l.innerHTML = "<p style='color:#aaa;text-align:center;'>No history yet.</p>";
+        return;
+    }
+
+    l.innerHTML = history.map((h, i) => {
+        const isStopwatch = h.startsWith("⏱️ Stopwatch:");
+
+        return `
+            <div class="history-item">
+                <span>${h}</span>
+                ${isStopwatch ? "" : `<button onclick="useHistory(${i})">Use</button>`}
+            </div>
+        `;
+    }).join('');
+}
+function useHistory(i){ const v=history[i].split('  ')[0]; current=v; display.value=v; showTab('calc',document.querySelector('.tabs button')); liveCalc(); }
+function clearHistory(){ history=[]; localStorage.removeItem('novacalc_history'); renderHistory(); }
+function copyResult(){ navigator.clipboard.writeText(display.value); alert("Copied: "+display.value); }
+function toggleTheme(){ document.body.classList.toggle('light'); document.getElementById('themeBtn').textContent=document.body.classList.contains('light')?'☀️':'🌙'; }
+function showTab(id,btn){
+    document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+
+    btn.classList.add('active');
+
+    document.getElementById('calcTab').style.display =
+        id === 'calc' ? 'block' : 'none';
+
+    ['currency','bmi','age','loan','mpesa','gpa','health','salary','shop','unit','tools','history']
+        .forEach(t => document.getElementById(t+'Tab').classList.toggle('show',id===t));
+
+    if(id === 'history') renderHistory();
+
+    if(id === 'unit') updateUnitOptions();
+}
+
+// ADVANCED CURRENCY CONVERTER
+
+let currencyRates = null;
+let currencyUpdateDate = null;
+
+const currencyCacheKey = "novacalc_currency_rates";
+
+// Initial fallback rates (KES base)
+const fallbackRates = {
+    KES: 1,
+    USD: 130,
+    EUR: 140,
+    GBP: 165,
+    UGX: 0.035,
+    TZS: 0.05
+};
+
+// Load cached rates
+function loadCachedCurrencyRates() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(currencyCacheKey));
+
+        if (saved && saved.rates && saved.date) {
+            currencyRates = saved.rates;
+            currencyUpdateDate = saved.date;
+            return true;
+        }
+    } catch (error) {
+        console.error("Currency cache error:", error);
+    }
+
+    return false;
+}
+
+// Refresh exchange rates
+async function refreshCurrencyRates() {
+
+    const status = document.getElementById("currencyStatus");
+
+    status.textContent = "Fetching latest exchange rates...";
+
+    try {
+
+        const response = await fetch(
+            "https://open.er-api.com/v6/latest/USD"
+        );
+
+        if (!response.ok) {
+            throw new Error("Network error");
+        }
+
+        const data = await response.json();
+
+        if (data.result !== "success" || !data.rates) {
+            throw new Error("Invalid exchange rate data");
+        }
+
+        const currencies = ["KES", "USD", "EUR", "GBP", "UGX", "TZS"];
+
+        const selectedRates = {};
+
+        currencies.forEach(currency => {
+
+            const rate = data.rates[currency];
+
+            if (!rate || !Number.isFinite(rate)) {
+                throw new Error("Missing rate: " + currency);
+            }
+
+            selectedRates[currency] = rate;
+
+        });
+
+        currencyRates = selectedRates;
+        currencyUpdateDate = data.time_last_update_utc;
+
+        localStorage.setItem(
+            currencyCacheKey,
+            JSON.stringify({
+                rates: currencyRates,
+                date: currencyUpdateDate,
+                timestamp: Date.now()
+            })
+        );
+
+        status.textContent =
+            "✅ Rates updated: " + currencyUpdateDate;
+
+        convertCurrency();
+
+    } catch (error) {
+
+        console.error("Currency update failed:", error);
+
+        if (currencyRates) {
+
+            status.textContent =
+                "⚠️ Offline mode. Using saved exchange rates.";
+
+        } else if (loadCachedCurrencyRates()) {
+
+            status.textContent =
+                "⚠️ Using previously saved exchange rates.";
+
+        } else {
+
+            currencyRates = fallbackRates;
+
+            status.textContent =
+                "⚠️ Using estimated fallback rates. Internet unavailable.";
+
+        }
+
+        convertCurrency();
+    }
+}
+
+// Convert currencies
+function convertCurrency() {
+
+    const amount = Number(
+        document.getElementById("currAmount").value
+    );
+
+    const from = document.getElementById("fromCurr").value;
+    const to = document.getElementById("toCurr").value;
+
+    const result = document.getElementById("currResult");
+
+    result.style.display = "block";
+
+    if (!Number.isFinite(amount) || amount < 0) {
+
+        result.innerHTML = "Please enter a valid amount.";
+        return;
+
+    }
+
+    if (!currencyRates) {
+
+        result.innerHTML = "Exchange rates are loading...";
+        return;
+
+    }
+
+    const conversionRate =
+        currencyRates[to] / currencyRates[from];
+
+    const convertedAmount = amount * conversionRate;
+
+    result.innerHTML = `
+        <div class="big">
+            ${amount.toLocaleString()} ${from}
+            =
+            ${convertedAmount.toLocaleString(undefined, {
+                maximumFractionDigits: 4
+            })} ${to}
+        </div>
+
+        <p style="margin-top:10px;color:#aaa;">
+            1 ${from} = ${conversionRate.toFixed(6)} ${to}
+        </p>
+
+        <p style="margin-top:5px;color:#aaa;font-size:12px;">
+            Rate date: ${currencyUpdateDate || "Fallback estimate"}
+        </p>
+    `;
+}
+
+// Initialize currency converter
+if (!loadCachedCurrencyRates()) {
+    currencyRates = fallbackRates;
+}
+
+refreshCurrencyRates();
+
+function calcBMI() {
+
+    const weight = Number(document.getElementById("bmiWeight").value);
+    const heightCm = Number(document.getElementById("bmiHeight").value);
+
+    const result = document.getElementById("bmiResult");
+
+    result.style.display = "block";
+
+    // INPUT VALIDATION
+    if (!Number.isFinite(weight) || !Number.isFinite(heightCm) ||
+        weight <= 0 || heightCm <= 0) {
+
+        result.innerHTML = "⚠️ Please enter a valid weight and height.";
+        return;
+    }
+
+    if (weight > 500 || heightCm > 300 || heightCm < 30) {
+
+        result.innerHTML = "⚠️ Please check your weight and height values.";
+        return;
+    }
+
+    // BMI CALCULATION
+    const height = heightCm / 100;
+    const bmi = weight / (height * height);
+    const roundedBMI = bmi.toFixed(1);
+
+    // BMI CLASSIFICATION
+    let status;
+    let color;
+    let advice;
+
+    if (bmi < 18.5) {
+
+        status = "Underweight";
+        color = "yellow";
+        advice = "Your BMI is below the recommended adult range.";
+
+    } else if (bmi < 25) {
+
+        status = "Normal weight";
+        color = "green";
+        advice = "Your BMI falls within the recommended adult range.";
+
+    } else if (bmi < 30) {
+
+        status = "Overweight";
+        color = "orange";
+        advice = "Your BMI is above the recommended adult range.";
+
+    } else {
+
+        status = "Obesity";
+        color = "red";
+        advice = "Your BMI is in the obesity range. Consider discussing your health with a healthcare professional.";
+
+    }
+
+    // HEALTHY WEIGHT RANGE
+    const minimumWeight = 18.5 * height * height;
+    const maximumWeight = 24.9 * height * height;
+
+    // BMI VISUAL INDICATOR
+    const indicatorPosition = Math.max(
+        0,
+        Math.min(100, ((bmi - 10) / 30) * 100)
+    );
+
+    // DISPLAY RESULT
+    result.innerHTML = `
+        <p>Your Body Mass Index (BMI)</p>
+
+        <div class="big">${roundedBMI}</div>
+
+        <span class="badge ${color}">${status}</span>
+
+        <div style="
+            height:12px;
+            background:linear-gradient(to right,
+                #3b82f6,
+                #22c55e,
+                #f59e0b,
+                #ef4444);
+            border-radius:20px;
+            margin:20px 0 8px;
+            position:relative;
+        ">
+            <div style="
+                position:absolute;
+                left:${indicatorPosition}%;
+                top:-5px;
+                width:4px;
+                height:22px;
+                background:white;
+                border:2px solid #222;
+                border-radius:5px;
+                transform:translateX(-50%);
+            "></div>
+        </div>
+
+        <p style="font-size:13px;color:#aaa;">
+            Adult BMI categories: Underweight below 18.5,
+            normal 18.5–24.9, overweight 25–29.9,
+            obesity 30 and above.
+        </p>
+
+        <hr style="margin:15px 0;opacity:0.2;">
+
+        <p><strong>Healthy weight range for your height:</strong></p>
+
+        <div class="big">
+            ${minimumWeight.toFixed(1)} – ${maximumWeight.toFixed(1)} KG
+        </div>
+
+        <p style="margin-top:12px;">
+            ${advice}
+        </p>
+
+        <p style="font-size:11px;color:#aaa;margin-top:12px;">
+            BMI is a screening measure, not a diagnosis.
+            Adult categories are not intended for children or teenagers.
+        </p>
+    `;
+}
+
+// ADVANCED AGE CALCULATOR
+
+function calcAge() {
+
+    const dob = document.getElementById("dobInput").value;
+    const result = document.getElementById("ageResult");
+
+    result.style.display = "block";
+
+    if (!dob) {
+        result.textContent = "⚠️ Please select your date of birth.";
+        return;
+    }
+
+    const [year, month, day] = dob.split("-").map(Number);
+
+    const birthDate = new Date(Date.UTC(year, month - 1, day));
+    const todayLocal = new Date();
+
+    const today = new Date(Date.UTC(
+        todayLocal.getFullYear(),
+        todayLocal.getMonth(),
+        todayLocal.getDate()
+    ));
+
+    if (
+        birthDate.getUTCFullYear() !== year ||
+        birthDate.getUTCMonth() !== month - 1 ||
+        birthDate.getUTCDate() !== day ||
+        birthDate > today
+    ) {
+        result.textContent = "⚠️ Please enter a valid date of birth.";
+        return;
+    }
+
+    // Calculate completed years
+    let years = today.getUTCFullYear() - year;
+
+    const anniversaryDay = Math.min(
+        day,
+        new Date(Date.UTC(today.getUTCFullYear(), month, 0)).getUTCDate()
+    );
+
+    const anniversary = new Date(Date.UTC(
+        today.getUTCFullYear(),
+        month - 1,
+        anniversaryDay
+    ));
+
+    if (today < anniversary) {
+        years--;
+    }
+
+    // Calculate remaining months and days
+    const lastBirthdayYear = year + years;
+
+    const lastBirthdayDay = Math.min(
+        day,
+        new Date(Date.UTC(lastBirthdayYear, month, 0)).getUTCDate()
+    );
+
+    let cursor = new Date(Date.UTC(
+        lastBirthdayYear,
+        month - 1,
+        lastBirthdayDay
+    ));
+
+    let months = 0;
+
+    while (true) {
+
+        const nextMonth = cursor.getUTCMonth() + 1;
+
+        const nextDate = new Date(Date.UTC(
+            cursor.getUTCFullYear(),
+            nextMonth,
+            Math.min(
+                day,
+                new Date(Date.UTC(cursor.getUTCFullYear(), nextMonth + 1, 0)).getUTCDate()
+            )
+        ));
+
+        if (nextDate > today) break;
+
+        cursor = nextDate;
+        months++;
+    }
+
+    const days = Math.round(
+        (today - cursor) / 86400000
+    );
+
+    // Total time lived
+    const totalDays = Math.floor(
+        (today - birthDate) / 86400000
+    );
+
+    const totalWeeks = Math.floor(totalDays / 7);
+    const totalMonths = years * 12 + months;
+    const totalHours = totalDays * 24;
+
+    // Birthday weekday
+    const weekday = birthDate.toLocaleDateString("en-US", {
+        weekday: "long",
+        timeZone: "UTC"
+    });
+
+    result.innerHTML = `
+        <p>Your Exact Age</p>
+
+        <div class="big">
+            ${years} Years, ${months} Months, ${days} Days
+        </div>
+
+        <hr style="margin:15px 0;opacity:0.2;">
+
+        <p><strong>Time Lived</strong></p>
+
+        <div style="margin-top:10px;line-height:2;">
+            📅 ${totalDays.toLocaleString()} days<br>
+            📆 ${totalWeeks.toLocaleString()} weeks<br>
+            🗓️ ${totalMonths.toLocaleString()} months<br>
+            ⏰ ${totalHours.toLocaleString()} hours
+        </div>
+
+        <hr style="margin:15px 0;opacity:0.2;">
+
+        <p>
+            🎂 <strong>Born on:</strong> ${weekday}
+        </p>
+
+        <p>
+            📍 <strong>Date of birth:</strong> ${birthDate.toLocaleDateString("en-GB", {
+                timeZone: "UTC"
+            })}
+        </p>
+    `;
+}
+
+
+// DAYS TO NEXT BIRTHDAY
+
+function daysToBirthday() {
+
+    const dob = document.getElementById("dobInput").value;
+    const result = document.getElementById("birthdayResult");
+
+    result.style.display = "block";
+
+    if (!dob) {
+        result.textContent = "⚠️ Please select your date of birth first.";
+        return;
+    }
+
+    const [year, month, day] = dob.split("-").map(Number);
+
+    const todayLocal = new Date();
+
+    const today = new Date(Date.UTC(
+        todayLocal.getFullYear(),
+        todayLocal.getMonth(),
+        todayLocal.getDate()
+    ));
+
+    const birthDate = new Date(Date.UTC(year, month - 1, day));
+
+    if (
+        birthDate.getUTCFullYear() !== year ||
+        birthDate.getUTCMonth() !== month - 1 ||
+        birthDate.getUTCDate() !== day ||
+        birthDate > today
+    ) {
+        result.textContent = "⚠️ Please enter a valid date of birth.";
+        return;
+    }
+
+    let nextYear = today.getUTCFullYear();
+
+    let birthdayDay = Math.min(
+        day,
+        new Date(Date.UTC(nextYear, month, 0)).getUTCDate()
+    );
+
+    let nextBirthday = new Date(Date.UTC(
+        nextYear,
+        month - 1,
+        birthdayDay
+    ));
+
+    if (nextBirthday <= today) {
+
+        nextYear++;
+
+        birthdayDay = Math.min(
+            day,
+            new Date(Date.UTC(nextYear, month, 0)).getUTCDate()
+        );
+
+        nextBirthday = new Date(Date.UTC(
+            nextYear,
+            month - 1,
+            birthdayDay
+        ));
+    }
+
+    const daysRemaining = Math.round(
+        (nextBirthday - today) / 86400000
+    );
+
+    const weekday = nextBirthday.toLocaleDateString("en-US", {
+        weekday: "long",
+        timeZone: "UTC"
+    });
+
+    result.innerHTML = `
+        🎉 Your Next Birthday
+
+        <div class="big">
+            ${daysRemaining} Days
+        </div>
+
+        <p>
+            📅 ${nextBirthday.toLocaleDateString("en-GB", {
+                timeZone: "UTC"
+            })}
+        </p>
+
+        <p>
+            🗓️ ${weekday}
+        </p>
+    `;
+}
+// ADVANCED LOAN CALCULATOR
+
+function calcLoan() {
+
+    const principal = Number(
+        document.getElementById("loanAmount").value
+    );
+
+    const annualRate = Number(
+        document.getElementById("loanRate").value
+    );
+
+    const months = Number(
+        document.getElementById("loanMonths").value
+    );
+
+    const result = document.getElementById("loanResult");
+
+    result.style.display = "block";
+
+    // VALIDATION
+    if (
+        !Number.isFinite(principal) ||
+        !Number.isFinite(annualRate) ||
+        !Number.isFinite(months) ||
+        principal <= 0 ||
+        annualRate < 0 ||
+        months <= 0 ||
+        !Number.isInteger(months) ||
+        months > 600
+    ) {
+
+        result.innerHTML = "⚠️ Enter a valid loan amount, interest rate and repayment period.";
+        return;
+    }
+
+    // MONTHLY INTEREST RATE
+    const monthlyRate = annualRate / 100 / 12;
+
+    // MONTHLY REPAYMENT
+    let monthlyPayment;
+
+    if (monthlyRate === 0) {
+
+        monthlyPayment = principal / months;
+
+    } else {
+
+        monthlyPayment =
+            principal *
+            monthlyRate *
+            Math.pow(1 + monthlyRate, months) /
+            (Math.pow(1 + monthlyRate, months) - 1);
+
+    }
+
+    // TOTAL REPAYMENT
+    const totalPayment = monthlyPayment * months;
+
+    const totalInterest = totalPayment - principal;
+
+    // LOAN BREAKDOWN
+    let balance = principal;
+    let schedule = "";
+
+    for (let month = 1; month <= Math.min(months, 12); month++) {
+
+        const interest = balance * monthlyRate;
+
+        const payment = Math.min(
+            monthlyPayment,
+            balance + interest
+        );
+
+        const principalPaid = payment - interest;
+
+        balance = Math.max(0, balance - principalPaid);
+
+        schedule += `
+            <tr>
+                <td>${month}</td>
+                <td>${interest.toFixed(2)}</td>
+                <td>${principalPaid.toFixed(2)}</td>
+                <td>${balance.toFixed(2)}</td>
+            </tr>
+        `;
+    }
+
+    // DISPLAY RESULTS
+    result.innerHTML = `
+
+        <p>Estimated Monthly Repayment</p>
+
+        <div class="big">
+            KES ${monthlyPayment.toLocaleString("en-KE", {
+                maximumFractionDigits: 2
+            })}
+        </div>
+
+        <hr style="margin:15px 0;opacity:0.2;">
+
+        <p><strong>Loan Summary</strong></p>
+
+        <div style="line-height:2;margin-top:10px;">
+
+            💰 Principal:
+            KES ${principal.toLocaleString("en-KE")}<br>
+
+            📈 Total Interest:
+            KES ${totalInterest.toLocaleString("en-KE", {
+                maximumFractionDigits: 2
+            })}<br>
+
+            💳 Total Repayment:
+            KES ${totalPayment.toLocaleString("en-KE", {
+                maximumFractionDigits: 2
+            })}<br>
+
+            📅 Repayment Period:
+            ${months} months<br>
+
+            📊 Annual Interest:
+            ${annualRate}%
+
+        </div>
+
+        <hr style="margin:15px 0;opacity:0.2;">
+
+        <p><strong>Repayment Schedule (First 12 Months)</strong></p>
+
+        <div style="overflow-x:auto;margin-top:10px;">
+
+            <table style="width:100%;font-size:12px;text-align:left;border-collapse:collapse;">
+
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Interest</th>
+                        <th>Principal</th>
+                        <th>Balance</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${schedule}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p style="font-size:11px;color:#aaa;margin-top:12px;">
+            Estimates assume a fixed annual interest rate,
+            monthly repayments and a reducing loan balance.
+            Actual lender charges and payment schedules may differ.
+        </p>
+    `;
+}
+
+// ADVANCED M-PESA FEE CALCULATOR
+
+const mpesaTariffs = {
+    send: [
+        [49, 0],
+        [100, 0],
+        [500, 7],
+        [1000, 13],
+        [1500, 23],
+        [2500, 33],
+        [3500, 53],
+        [5000, 57],
+        [7500, 78],
+        [10000, 90],
+        [15000, 100],
+        [20000, 105],
+        [35000, 108],
+        [50000, 108],
+        [250000, 108]
+    ],
+
+    withdraw: [
+        [100, 11],
+        [500, 29],
+        [1000, 29],
+        [1500, 29],
+        [2500, 29],
+        [3500, 52],
+        [5000, 69],
+        [7500, 87],
+        [10000, 115],
+        [15000, 167],
+        [20000, 185],
+        [35000, 197],
+        [50000, 278],
+        [250000, 309]
+    ]
+};
+
+
+// FIND M-PESA FEE
+
+function mpesaFee(amount, type) {
+
+    const tariffs = mpesaTariffs[type];
+
+    if (!tariffs) return null;
+
+    for (const [maximum, fee] of tariffs) {
+
+        if (amount <= maximum) {
+            return fee;
+        }
+    }
+
+    return null;
+}
+
+
+// CALCULATE M-PESA CHARGES
+
+function calcMpesa() {
+
+    const amount = Number(
+        document.getElementById("mpesaAmount").value
+    );
+
+    const type = document.getElementById("mpesaType").value;
+
+    const result = document.getElementById("mpesaResult");
+
+    result.style.display = "block";
+
+    // VALIDATION
+
+    if (
+        !Number.isFinite(amount) ||
+        !Number.isInteger(amount) ||
+        amount <= 0 ||
+        amount > 250000
+    ) {
+
+        result.innerHTML =
+            "⚠️ Enter a valid amount between KES 1 and KES 250,000.";
+
+        return;
+    }
+
+    if (type === "withdraw" && amount < 50) {
+
+        result.innerHTML =
+            "⚠️ The minimum M-Pesa agent withdrawal is KES 50.";
+
+        return;
+    }
+
+    // PAYBILL AND BANK FEES
+
+    if (type === "paybill" || type === "bank") {
+
+        result.innerHTML = `
+            <p>⚠️ A single universal fee cannot be provided.</p>
+
+            <p style="margin-top:10px;">
+                ${type === "paybill"
+                    ? "PayBill charges depend on the business and its tariff arrangement."
+                    : "Bank transfer charges depend on the receiving bank and transfer service."
+                }
+            </p>
+
+            <p style="font-size:12px;color:#aaa;margin-top:12px;">
+                Check the fee displayed on your M-Pesa confirmation screen.
+            </p>
+        `;
+
+        return;
+    }
+
+    // GET CURRENT TARIFF
+
+    const fee = mpesaFee(amount, type);
+
+    if (fee === null) {
+
+        result.innerHTML = "⚠️ Unable to calculate this transaction.";
+
+        return;
+    }
+
+    const total = amount + fee;
+
+    // DISPLAY RESULTS
+
+    result.innerHTML = `
+
+        <p>Estimated Transaction Fee</p>
+
+        <div class="big">
+            KES ${fee.toLocaleString("en-KE")}
+        </div>
+
+        <hr style="margin:15px 0;opacity:0.2;">
+
+        <div style="line-height:2;">
+
+            💰 Transaction Amount:
+            KES ${amount.toLocaleString("en-KE")}<br>
+
+            📱 Transaction Fee:
+            KES ${fee.toLocaleString("en-KE")}<br>
+
+            💳 Total Wallet Deduction:
+            <strong>KES ${total.toLocaleString("en-KE")}</strong>
+
+        </div>
+
+        <hr style="margin:15px 0;opacity:0.2;">
+
+        <p style="font-size:12px;color:#aaa;">
+            ${type === "send"
+                ? "The recipient receives the full amount sent."
+                : "You receive the requested cash amount, while the fee is deducted separately."
+            }
+        </p>
+
+        <p style="font-size:11px;color:#aaa;margin-top:12px;">
+            Based on published M-Pesa consumer tariffs.
+            Confirm the actual charge on your M-Pesa screen before completing a transaction.
+        </p>
+    `;
+}
+
+// ADD SUBJECT WITH CREDIT HOURS
+function addSubject() {
+
+    const container = document.getElementById("subjectsList");
+
+    const row = document.createElement("div");
+
+    row.className = "subject-row";
+
+    row.innerHTML = `
+        <input
+            type="text"
+            placeholder="Subject name"
+        >
+
+        <input
+            type="number"
+            placeholder="Marks"
+            class="subj-mark"
+            min="0"
+            max="100"
+            step="0.01"
+        >
+
+        <input
+            type="number"
+            placeholder="Credits"
+            class="subj-credit"
+            value="3"
+            min="1"
+            max="10"
+            title="Credit hours"
+        >
+
+        <button
+            type="button"
+            onclick="this.parentElement.remove()"
+            style="width:auto;background:#dc2626;padding:8px;"
+            title="Remove subject"
+        >✕</button>
+    `;
+
+    container.appendChild(row);
+}
+
+// CHANGE GRADING SYSTEM
+function changeGradingSystem() {
+
+    const system = document.getElementById("gradingSystem").value;
+    const info = document.getElementById("gradingInfo");
+
+    if (system === "cbc") {
+
+        info.innerHTML =
+            "CBC / CBE KJSEA: EE1 (90-100), EE2 (75-89), ME1 (58-74), ME2 (41-57), AE1 (31-40), AE2 (21-30), BE1 (11-20), BE2 (0-10).";
+
+    }
+
+    else if (system === "kcse") {
+
+        info.innerHTML =
+            "KCSE 12-Point Scale: A (12), A- (11), B+ (10), B (9), B- (8), C+ (7), C (6), C- (5), D+ (4), D (3), D- (2), E (1).";
+
+    }
+
+    else if (system === "university") {
+
+        info.innerHTML =
+            "University GPA: Uses a university-style grading scale. Grade boundaries and credit weighting may vary by institution.";
+
+    }
+
+}
+
+// LOAD DEFAULT GRADING SYSTEM
+changeGradingSystem();
+
+// CBC / CBE KJSEA CALCULATOR
+function calculateCBC() {
+
+    const rows = document.querySelectorAll(
+        "#subjectsList .subject-row"
+    );
+
+    const result = document.getElementById("gpaResult");
+
+    const subjects = [];
+
+    for (const row of rows) {
+
+        const inputs = row.querySelectorAll("input");
+
+        const name = inputs[0].value.trim();
+        const marks = Number(inputs[1].value);
+
+        if (
+            !name ||
+            inputs[1].value.trim() === "" ||
+            !Number.isFinite(marks) ||
+            marks < 0 ||
+            marks > 100
+        ) {
+            result.style.display = "block";
+            result.innerHTML =
+                "⚠️ Enter a subject name and valid marks between 0 and 100 for every subject.";
+            return;
+        }
+
+        let grade;
+        let points;
+
+        if (marks >= 90) {
+            grade = "EE1";
+            points = 8;
+        } else if (marks >= 75) {
+            grade = "EE2";
+            points = 7;
+        } else if (marks >= 58) {
+            grade = "ME1";
+            points = 6;
+        } else if (marks >= 41) {
+            grade = "ME2";
+            points = 5;
+        } else if (marks >= 31) {
+            grade = "AE1";
+            points = 4;
+        } else if (marks >= 21) {
+            grade = "AE2";
+            points = 3;
+        } else if (marks >= 11) {
+            grade = "BE1";
+            points = 2;
+        } else {
+            grade = "BE2";
+            points = 1;
+        }
+
+        subjects.push({ name, marks, grade, points });
+    }
+
+    if (subjects.length === 0) {
+        result.style.display = "block";
+        result.innerHTML = "⚠️ Please add at least one subject.";
+        return;
+    }
+
+    const safeName = name => name.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+    const table = subjects.map(subject => `
+        <tr>
+            <td>${safeName(subject.name)}</td>
+            <td>${subject.marks}%</td>
+            <td><strong>${subject.grade}</strong></td>
+            <td>${subject.points}</td>
+        </tr>
+    `).join("");
+
+    result.style.display = "block";
+
+    result.innerHTML = `
+        <h3>CBC / CBE Results</h3>
+
+        <div class="big">${subjects.length}</div>
+        <p>Subjects assessed</p>
+
+        <div style="overflow-x:auto;margin-top:15px;">
+            <table style="width:100%;font-size:12px;text-align:left;border-collapse:collapse;">
+                <thead>
+                    <tr>
+    <th>Subject</th>
+    <th>Marks</th>
+    <th>Grade</th>
+    <th>Points</th>
+    <th>Credits</th>
+</tr>
+                </thead>
+                <tbody>
+                    ${table}
+                </tbody>
+            </table>
+        </div>
+
+        <p style="font-size:11px;color:#aaa;margin-top:12px;">
+            KJSEA achievement levels are reported separately for each subject.
+            Points are not added to produce an official overall score.
+        </p>
+    `;
+}
+
+// UNIVERSITY A-E GRADING SYSTEM
+function calculateUniversity() {
+
+    const rows = document.querySelectorAll(
+        "#subjectsList .subject-row"
+    );
+
+    const result = document.getElementById("gpaResult");
+    const subjects = [];
+
+    for (const row of rows) {
+
+        const inputs = row.querySelectorAll("input");
+        const name = inputs[0].value.trim();
+const marks = Number(inputs[1].value);
+const creditHours = Number(
+    row.querySelector(".subj-credit").value
+);
+
+        if (
+    !name ||
+    inputs[1].value.trim() === "" ||
+    !Number.isFinite(marks) ||
+    marks < 0 ||
+    marks > 100 ||
+    !Number.isFinite(creditHours) ||
+    creditHours < 1 ||
+    creditHours > 10
+){
+            result.style.display = "block";
+            result.innerHTML = "⚠️ Enter valid subject names and marks between 0 and 100.";
+            return;
+        }
+
+        let grade, points;
+
+        if (marks >= 80) {
+            grade = "A";
+            points = 4.0;
+        } else if (marks >= 70) {
+            grade = "B";
+            points = 3.0;
+        } else if (marks >= 60) {
+            grade = "C";
+            points = 2.0;
+        } else if (marks >= 50) {
+            grade = "D";
+            points = 1.0;
+        } else {
+            grade = "E";
+            points = 0.0;
+        }
+
+        subjects.push({
+    name,
+    marks,
+    grade,
+    points,
+    creditHours
+});
+    }
+
+    if (subjects.length === 0) {
+        result.style.display = "block";
+        result.innerHTML = "⚠️ Please add at least one subject.";
+        return;
+    }
+
+    const average = subjects.reduce(
+        (sum, s) => sum + s.marks, 0
+    ) / subjects.length;
+
+    // CREDIT-HOUR WEIGHTED GPA
+
+const totalCredits = subjects.reduce(
+    (sum, s) => sum + s.creditHours, 0
+);
+
+const totalQualityPoints = subjects.reduce(
+    (sum, s) => sum + (s.points * s.creditHours), 0
+);
+
+const gpa = totalQualityPoints / totalCredits;
+
+    const safeName = name => name.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+    const table = subjects.map(s => `
+        <tr>
+            <td>${safeName(s.name)}</td>
+            <td>${s.marks}%</td>
+            <td><strong>${s.grade}</strong></td>
+            <td>${s.points.toFixed(1)}</td>
+            <td>${s.creditHours}</td>
+        </tr>
+    `).join("");
+
+    result.style.display = "block";
+
+    result.innerHTML = `
+        <h3>University Results</h3>
+
+        <p>Average Marks</p>
+        <div class="big">${average.toFixed(2)}%</div>
+
+        <p>Overall GPA</p>
+        <div class="big">${gpa.toFixed(2)} / 4.00</div>
+        <p>Total Credit Hours: ${totalCredits}</p>
+
+        <div style="overflow-x:auto;margin-top:15px;">
+            <table style="width:100%;font-size:12px;text-align:left;border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Grade</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+                <tbody>${table}</tbody>
+            </table>
+        </div>
+
+        <p style="font-size:11px;color:#aaa;margin-top:12px;">
+            Simplified equal-weight GPA. Actual university grading
+            boundaries and credit-hour weighting may differ.
+        </p>
+    `;
+}
+
+// KCSE 12-POINT GRADING SYSTEM
+function calculateKCSE() {
+
+    const rows = document.querySelectorAll(
+        "#subjectsList .subject-row"
+    );
+
+    const result = document.getElementById("gpaResult");
+    const subjects = [];
+
+    for (const row of rows) {
+
+        const inputs = row.querySelectorAll("input");
+
+        const name = inputs[0].value.trim();
+        const marks = Number(inputs[1].value);
+
+        if (
+            !name ||
+            inputs[1].value.trim() === "" ||
+            !Number.isFinite(marks) ||
+            marks < 0 ||
+            marks > 100
+        ) {
+            result.style.display = "block";
+            result.innerHTML =
+                "⚠️ Enter valid subject names and marks between 0 and 100.";
+            return;
+        }
+
+        let grade, points;
+
+        if (marks >= 80) {
+            grade = "A";
+            points = 12;
+        } else if (marks >= 75) {
+            grade = "A-";
+            points = 11;
+        } else if (marks >= 70) {
+            grade = "B+";
+            points = 10;
+        } else if (marks >= 65) {
+            grade = "B";
+            points = 9;
+        } else if (marks >= 60) {
+            grade = "B-";
+            points = 8;
+        } else if (marks >= 55) {
+            grade = "C+";
+            points = 7;
+        } else if (marks >= 50) {
+            grade = "C";
+            points = 6;
+        } else if (marks >= 45) {
+            grade = "C-";
+            points = 5;
+        } else if (marks >= 40) {
+            grade = "D+";
+            points = 4;
+        } else if (marks >= 35) {
+            grade = "D";
+            points = 3;
+        } else if (marks >= 30) {
+            grade = "D-";
+            points = 2;
+        } else {
+            grade = "E";
+            points = 1;
+        }
+
+        subjects.push({ name, marks, grade, points });
+    }
+
+    if (subjects.length === 0) {
+        result.style.display = "block";
+        result.innerHTML = "⚠️ Please add at least one subject.";
+        return;
+    }
+
+    const totalPoints = subjects.reduce(
+        (sum, s) => sum + s.points, 0
+    );
+
+    const averagePoints = totalPoints / subjects.length;
+
+    const safeName = name => name.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+    const table = subjects.map(s => `
+        <tr>
+            <td>${safeName(s.name)}</td>
+            <td>${s.marks}%</td>
+            <td><strong>${s.grade}</strong></td>
+            <td>${s.points}</td>
+        </tr>
+    `).join("");
+
+    result.style.display = "block";
+
+    result.innerHTML = `
+        <h3>KCSE Results</h3>
+
+        <p>Total Points</p>
+        <div class="big">${totalPoints}</div>
+
+        <p>Average Points</p>
+        <div class="big">${averagePoints.toFixed(2)} / 12</div>
+
+        <p>Subjects: ${subjects.length}</p>
+
+        <div style="overflow-x:auto;margin-top:15px;">
+            <table style="width:100%;font-size:12px;text-align:left;border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Grade</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+                <tbody>${table}</tbody>
+            </table>
+        </div>
+
+        <p style="font-size:11px;color:#aaa;margin-top:12px;">
+            This is an illustrative marks-to-grade conversion.
+            Actual KCSE grades are determined by KNEC subject
+            grading procedures, not these fixed percentage bands.
+        </p>
+    `;
+}
+
+
+// CALCULATE GPA
+function calcGPA() {
+
+      const system = document.getElementById("gradingSystem").value;
+
+if (system === "cbc") {
+    calculateCBC();
+    return;
+}
+
+if (system === "university") {
+    calculateUniversity();
+    return;
+}
+
+if (system === "kcse") {
+    calculateKCSE();
+    return;
+}
+
+    const rows = [
+        ...document.querySelectorAll("#subjectsList .subject-row")
+    ];
+
+    const result = document.getElementById("gpaResult");
+
+    result.style.display = "block";
+
+    if (rows.length === 0) {
+
+        result.innerHTML = "⚠️ Please add at least one subject.";
+        return;
+    }
+
+    const subjects = [];
+
+    // VALIDATE SUBJECTS
+    for (const row of rows) {
+
+        const inputs = row.querySelectorAll("input");
+
+        const name = inputs[0].value.trim();
+        const marks = Number(inputs[1].value);
+
+        if (!name || inputs[1].value.trim() === "" ||
+            !Number.isFinite(marks) || marks < 0 || marks > 100) {
+
+            result.innerHTML =
+                "⚠️ Enter a subject name and valid marks between 0 and 100 for every subject.";
+
+            return;
+        }
+
+        let grade;
+        let points;
+        let classification;
+
+        if (marks >= 80) {
+    grade = "A";
+    points = 4.0;
+    classification = "Excellent";
+}
+else if (marks >= 70) {
+    grade = "B";
+    points = 3.0;
+    classification = "Very Good";
+}
+else if (marks >= 60) {
+    grade = "C";
+    points = 2.0;
+    classification = "Good";
+}
+else if (marks >= 50) {
+    grade = "D";
+    points = 1.0;
+    classification = "Pass";
+}
+else {
+    grade = "E";
+    points = 0.0;
+    classification = "Fail";
+}
+
+        subjects.push({
+            name,
+            marks,
+            grade,
+            points,
+            classification
+        });
+    }
+
+    // CALCULATE TOTALS
+    const totalMarks = subjects.reduce(
+        (sum, subject) => sum + subject.marks, 0
+    );
+
+    const average = totalMarks / subjects.length;
+
+    const gpa = subjects.reduce(
+        (sum, subject) => sum + subject.points, 0
+    ) / subjects.length;
+
+    // OVERALL CLASSIFICATION
+    let overallGrade;
+    let color;
+
+    if (average >= 80) {
+    overallGrade = "A - Excellent";
+    color = "green";
+}
+else if (average >= 70) {
+    overallGrade = "B - Very Good";
+    color = "purple";
+}
+else if (average >= 60) {
+    overallGrade = "C - Good";
+    color = "yellow";
+}
+else if (average >= 50) {
+    overallGrade = "D - Pass";
+    color = "orange";
+}
+else {
+    overallGrade = "E - Fail";
+    color = "red";
+}
+    // SUBJECT RESULTS
+    const subjectResults = subjects.map(subject => `
+        <tr>
+            <td>${subject.name.replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char])}</td>
+
+            <td>${subject.marks.toFixed(1)}%</td>
+
+            <td><strong>${subject.grade}</strong></td>
+
+            <td>${subject.points.toFixed(1)}</td>
+        </tr>
+    `).join("");
+
+    // DISPLAY RESULTS
+    result.innerHTML = `
+
+        <p>Overall Average</p>
+
+        <div class="big">
+            ${average.toFixed(2)}%
+        </div>
+
+        <span class="badge ${color}">
+            ${overallGrade}
+        </span>
+
+        <hr style="margin:15px 0;opacity:0.2;">
+
+        <p><strong>GPA Score</strong></p>
+
+        <div class="big">
+            ${gpa.toFixed(2)} / 4.00
+        </div>
+
+        <p style="margin-top:10px;">
+            📚 Subjects: ${subjects.length}<br>
+            📝 Total Marks: ${totalMarks.toFixed(1)} / ${subjects.length * 100}
+        </p>
+
+        <hr style="margin:15px 0;opacity:0.2;">
+
+        <p><strong>Individual Subject Results</strong></p>
+
+        <div style="overflow-x:auto;margin-top:10px;">
+
+            <table style="width:100%;font-size:12px;text-align:left;border-collapse:collapse;">
+
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Grade</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${subjectResults}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p style="font-size:11px;color:#aaa;margin-top:12px;">
+            GPA uses a simplified equal-weight 4.0 scale.
+            Your university may use different grade boundaries,
+            credit-hour weighting and GPA rules.
+        </p>
+    `;
+}
+// HEALTH
+function calcHealth(){
+  const w=parseFloat(document.getElementById('healthWeight').value)||65;
+  const act=parseFloat(document.getElementById('activity').value);
+  const goal=document.getElementById('healthGoal').value;
+  const waterLitres = w*0.033;
+  const glasses = Math.round(waterLitres/0.25);
+  let calories = w*22*act;
+  if(goal==='lose') calories-=400; if(goal==='gain') calories+=400;
+  const el=document.getElementById('healthResult'); el.style.display='block';
+  el.innerHTML=`💧 Water Needed: <div class="big">${waterLitres.toFixed(1)} Litres / day</div>≈ ${glasses} glasses (250ml)<br>🔥 Calories Needed: <div class="big">${Math.round(calories).toLocaleString()} kcal / day</div>Goal: ${goal} • Activity factor ${act}<br><span style="color:#aaa;font-size:13px;">Drink water before you feel thirsty. Eat more fruits & vegetables.</span>`;
+}
+
+// SALARY - Kenya PAYE
+function calcSalary(){
+  const gross=parseFloat(document.getElementById('grossSalary').value)||0;
+  const allow=parseFloat(document.getElementById('allowance').value)||0;
+  const taxable=gross+allow;
+  const nssf=Math.min(taxable*0.06, 2160);
+  const shif=Math.min(taxable*0.0275, 5000);
+  // KRA bands monthly
+  let paye=0, remaining=taxable;
+  const bands=[[24000,0.10],[8333,0.25],[467667,0.30],[300000,0.325],[Infinity,0.35]];
+  for(let [limit,rate] of bands){ if(remaining<=0) break; const portion=Math.min(remaining,limit); paye+=portion*rate; remaining-=portion; }
+  paye=Math.max(0, paye-2400); // personal relief
+  const totalDeductions=paye+nssf+shif;
+  const net=taxable-totalDeductions;
+  const el=document.getElementById('salaryResult'); el.style.display='block';
+  el.innerHTML=`Take-Home Pay: <div class="big">KES ${Math.round(net).toLocaleString()}</div><b>Gross:</b> KES ${taxable.toLocaleString()}<br><b>PAYE Tax:</b> KES ${Math.round(paye).toLocaleString()}<br><b>NSSF (6%):</b> KES ${Math.round(nssf).toLocaleString()}<br><b>SHIF (2.75%):</b> KES ${Math.round(shif).toLocaleString()}<br><b>Total Deductions:</b> KES ${Math.round(totalDeductions).toLocaleString()}<br><span style="color:#aaa;">You keep ${((net/taxable)*100).toFixed(1)}% of your salary.</span>`;
+}
+
+// SHOP
+function calcDiscount(){
+  const price=parseFloat(document.getElementById('shopPrice').value)||0;
+  const disc=parseFloat(document.getElementById('discountPct').value)||0;
+  const save=price*disc/100; const final=price-save;
+  const el=document.getElementById('discountResult'); el.style.display='block';
+  el.innerHTML=`You Save: <div class="big">KES ${Math.round(save).toLocaleString()}</div>Pay Only: <b>KES ${Math.round(final).toLocaleString()}</b> (was ${price.toLocaleString()}) • ${disc}% OFF`;
+}
+function calcTip(){
+  const bill=parseFloat(document.getElementById('billAmount').value)||0;
+  const pct=parseFloat(document.getElementById('tipPct').value)||0;
+  const people=parseInt(document.getElementById('splitPeople').value)||1;
+  const tip=bill*pct/100; const total=bill+tip;
+  const el=document.getElementById('tipResult'); el.style.display='block';
+  el.innerHTML=`Tip: <div class="big">KES ${Math.round(tip).toLocaleString()} (${pct}%)</div>Total: KES ${Math.round(total).toLocaleString()}<br>Each person pays: <b>KES ${Math.round(total/people).toLocaleString()}</b> (${people} people)`;
+}
+
+// UNIT
+const unitDefs={ length:{'Meters':'m','Kilometers':'km','Centimeters':'cm','Feet':'ft','Inches':'in','Miles':'mi'}, weight:{'Kilograms':'kg','Grams':'g','Pounds':'lb','Tonnes':'t'}, temp:{'Celsius':'C','Fahrenheit':'F','Kelvin':'K'} };
+function updateUnitOptions(){
+  const type=document.getElementById('unitType').value;
+  const from=document.getElementById('unitFrom'), to=document.getElementById('unitTo');
+  from.innerHTML=''; to.innerHTML='';
+  Object.keys(unitDefs[type]).forEach(k=>{ from.innerHTML+=`<option value="${unitDefs[type][k]}">${k}</option>`; to.innerHTML+=`<option value="${unitDefs[type][k]}">${k}</option>`; });
+  to.selectedIndex=1;
+}
+function convertUnit(){
+  const v=parseFloat(document.getElementById('unitValue').value)||0;
+  const type=document.getElementById('unitType').value;
+  const from=document.getElementById('unitFrom').value, to=document.getElementById('unitTo').value;
+  let res=0;
+  if(type==='temp'){
+    let c=from==='C'?v:from==='F'?(v-32)*5/9:v-273.15;
+    res=to==='C'?c:to==='F'?c*9/5+32:c+273.15;
+  } else {
+    const toBase={ m:1, km:1000, cm:0.01, ft:0.3048, in:0.0254, mi:1609.34, kg:1, g:0.001, lb:0.453592, t:1000 };
+    res=(v*toBase[from])/toBase[to];
+  }
+  const el=document.getElementById('unitResult'); el.style.display='block'; el.innerHTML=`<div class="big">${v} ${from} = ${Math.round(res*10000)/10000} ${to}</div>`;
+}
+
+// STOPWATCH
+let swTimer = null;
+let swStart = 0;
+let swElapsed = 0;
+
+function fmt(ms) {
+    const m = Math.floor(ms / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    const cs = Math.floor((ms % 1000) / 10);
+
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;
+}
+
+function startStopwatch() {
+    if (swTimer) return;
+
+    swStart = Date.now() - swElapsed;
+
+    const btn = document.getElementById('pauseBtn');
+    btn.textContent = "Pause";
+    btn.onclick = pauseStopwatch;
+
+    swTimer = setInterval(() => {
+        swElapsed = Date.now() - swStart;
+        document.getElementById('stopwatchDisplay').textContent = fmt(swElapsed);
+    }, 10);
+}
+
+function pauseStopwatch() {
+    if (!swTimer) return;
+
+    clearInterval(swTimer);
+    swTimer = null;
+
+    const btn = document.getElementById('pauseBtn');
+    btn.textContent = "Continue";
+    btn.onclick = startStopwatch;
+}
+
+function resetStopwatch() {
+
+    // Capture the latest time before stopping
+    if (swTimer) {
+        swElapsed = Date.now() - swStart;
+    }
+
+    pauseStopwatch();
+
+    // Save stopwatch time to history
+    if (swElapsed > 0) {
+        history.unshift("⏱️ Stopwatch: " + fmt(swElapsed));
+
+        if (history.length > 30) {
+            history.pop();
+        }
+
+        localStorage.setItem(
+            'novacalc_history',
+            JSON.stringify(history)
+        );
+
+        renderHistory();
+    }
+
+    // Reset stopwatch
+    swElapsed = 0;
+
+    document.getElementById('stopwatchDisplay').textContent = "00:00.00";
+
+    const btn = document.getElementById('pauseBtn');
+    btn.textContent = "Pause";
+    btn.onclick = pauseStopwatch;
+}
+
+document.addEventListener('keydown',(e)=>{
+  if(document.getElementById('calcTab').style.display==='none') return;
+  if(e.key>='0'&&e.key<='9'||['+','-','*','/','.','(',')','%'].includes(e.key)){ add(e.key); }
+  if(e.key==='Enter'){ e.preventDefault(); calculate(); }
+  if(e.key==='Backspace'){ back(); }
+  if(e.key==='Escape'){ clearAll(); }
+});
+renderHistory();
+updateUnitOptions();
+
+// ======================================
+// NOVACALC V3 - ADVANCED VOICE CALCULATOR
+// ======================================
+
+let activeRecognition = null;
+
+function spokenNumberWords(text) {
+
+    const smallNumbers = {
+        zero: 0, one: 1, two: 2, three: 3,
+        four: 4, five: 5, six: 6, seven: 7,
+        eight: 8, nine: 9, ten: 10,
+        eleven: 11, twelve: 12, thirteen: 13,
+        fourteen: 14, fifteen: 15, sixteen: 16,
+        seventeen: 17, eighteen: 18, nineteen: 19
+    };
+
+    const tens = {
+        twenty: 20, thirty: 30, forty: 40,
+        fifty: 50, sixty: 60, seventy: 70,
+        eighty: 80, ninety: 90
+    };
+
+    const numberWords = [
+        ...Object.keys(smallNumbers),
+        ...Object.keys(tens),
+        "hundred", "thousand", "million", "and"
+    ];
+
+    function convertGroup(words) {
+
+        let total = 0;
+        let current = 0;
+
+        for (const word of words) {
+
+            if (word === "and") continue;
+
+            if (smallNumbers[word] !== undefined) {
+                current += smallNumbers[word];
+            }
+
+            else if (tens[word] !== undefined) {
+                current += tens[word];
+            }
+
+            else if (word === "hundred") {
+                current = Math.max(1, current) * 100;
+            }
+
+            else if (word === "thousand") {
+                total += Math.max(1, current) * 1000;
+                current = 0;
+            }
+
+            else if (word === "million") {
+                total += Math.max(1, current) * 1000000;
+                current = 0;
+            }
+        }
+
+        return total + current;
+    }
+
+    const words = text.split(/\s+/);
+    const output = [];
+    let buffer = [];
+
+    function flush() {
+
+        if (!buffer.length) return;
+
+        output.push(String(convertGroup(buffer)));
+        buffer = [];
+    }
+
+    for (let i = 0; i < words.length; i++) {
+
+        const word = words[i];
+
+        if (numberWords.includes(word)) {
+            buffer.push(word);
+        }
+
+        else if (word === "point") {
+
+            flush();
+            output.push(".");
+
+        }
+
+        else {
+
+            flush();
+            output.push(word);
+        }
+    }
+
+    flush();
+
+    return output.join(" ");
+}
+
+// ======================================
+// ADVANCED VOICE MATHEMATICAL PARSER
+// ======================================
+
+function convertVoiceExpression(text) {
+
+    let expr = text.toLowerCase()
+        .replace(/[?!,]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    // CORRECT COMMON SPEECH RECOGNITION ERRORS
+    const corrections = [
+        [/\bsign\s+of\s+that\b/g, "sin 30"],
+        [/\bsignofthat\b/g, "sin 30"],
+        [/\bsignofthirty\b/g, "sin 30"],
+        [/\bsineofthirty\b/g, "sin 30"],
+        [/\bsinethirty\b/g, "sin 30"],
+        [/\bsign\b/g, "sin"],
+        [/\bsine\b/g, "sin"],
+        [/\bcosign\b/g, "cos"],
+        [/\bcosine\b/g, "cos"],
+        [/\btangent\b/g, "tan"]
+    ];
+
+    corrections.forEach(([pattern, replacement]) => {
+        expr = expr.replace(pattern, replacement);
+    });
+
+    // REMOVE CALCULATION INTRODUCTIONS
+    expr = expr.replace(
+        /\b(what is|calculate|please|work out|how much is)\b/g,
+        ""
+    );
+
+    // CONVERT SPOKEN NUMBERS
+    expr = spokenNumberWords(expr);
+
+    // MATHEMATICAL OPERATORS
+    expr = expr
+        .replace(/\bplus\b|\badd\b/g, "+")
+        .replace(/\bminus\b|\bsubtract\b|\btake away\b/g, "-")
+        .replace(/\btimes\b|\bmultiplied by\b|\binto\b/g, "*")
+        .replace(/\bdivided by\b|\bdivide\b|\bover\b/g, "/")
+        .replace(/\bto the power of\b|\bpower of\b/g, "^")
+        .replace(/\bpercent\b|\bpercentage\b/g, "%");
+
+    // TRIGONOMETRIC FUNCTIONS
+    expr = expr
+        .replace(/\b(?:sin|sine)\s*(?:of\s*)?/g, "sin(")
+        .replace(/\b(?:cos|cosine)\s*(?:of\s*)?/g, "cos(")
+        .replace(/\b(?:tan|tangent)\s*(?:of\s*)?/g, "tan(");
+
+    // ADD CLOSING BRACKETS TO SIMPLE TRIG FUNCTIONS
+    expr = expr.replace(
+        /\b(sin|cos|tan)\((\d+(?:\.\d+)?)\b/g,
+        "$1($2)"
+    );
+
+    // SQUARE ROOT
+    expr = expr.replace(
+        /\bsquare root of\s*(\d+(?:\.\d+)?)/g,
+        "sqrt($1)"
+    );
+
+    expr = expr.replace(/\s+/g, "");
+
+    // VALIDATE
+    if (!/^[0-9+\-*/%.()!^a-zA-Z]+$/.test(expr)) {
+        throw new Error("Unrecognised voice command");
+    }
+
+    return expr;
+}
+
+
+function startVoice() {
+
+    const status = document.getElementById("voiceStatus");
+    const btn = document.getElementById("voiceBtn");
+
+    const Recognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!Recognition) {
+        status.textContent =
+            "Voice recognition is not supported in this browser.";
+
+        return;
+    }
+
+    if (activeRecognition) {
+        activeRecognition.stop();
+        activeRecognition = null;
+    }
+
+    const recognition = new Recognition();
+
+    activeRecognition = recognition;
+
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 5;
+
+    btn.textContent = "🎙️ Listening...";
+    status.textContent = "Speak your calculation clearly.";
+
+    recognition.onresult = function(event) {
+
+    const alternatives = event.results[0];
+
+    let expression = null;
+    let spokenText = "";
+
+    for (let i = 0; i < alternatives.length; i++) {
+
+        const candidate = alternatives[i].transcript;
+
+        try {
+
+            const converted =
+                convertVoiceExpression(candidate);
+
+            // Test whether the expression is valid
+            safeEval(converted);
+
+            expression = converted;
+            spokenText = candidate;
+
+            break;
+
+        } catch (error) {
+            continue;
+        }
+    }
+
+    status.textContent = 'You said: "' +
+        (spokenText || alternatives[0].transcript) + '"';
+
+    if (!expression) {
+
+        status.textContent =
+            "I couldn't recognise that calculation. Please try again.";
+
+        return;
+    }
+
+    current = expression;
+
+    display.value = expression
+        .replaceAll("sqrt(", "√(")
+        .replaceAll("**", "^")
+        .replaceAll("*", "×")
+        .replaceAll("/", "÷");
+
+    calculate();
+
+    if (resultEl.textContent !== "Error!") {
+        speakResult();
+        status.textContent = "Calculation successful!";
+    }
+};
+    recognition.onerror = function(event) {
+
+        status.textContent =
+            event.error === "not-allowed"
+                ? "Please allow microphone access."
+                : "Voice recognition failed. Please try again.";
+
+        btn.textContent = "🎤 Speak Again";
+    };
+
+    recognition.onend = function() {
+
+        if (activeRecognition === recognition) {
+            activeRecognition = null;
+        }
+
+        btn.textContent = "🎤 Speak Again";
+    };
+
+    try {
+        recognition.start();
+    } catch (error) {
+
+        activeRecognition = null;
+
+        btn.textContent = "🎤 Speak";
+        status.textContent = "Unable to start microphone.";
+    }
+}
+
+
+function speakResult() {
+
+    if (!("speechSynthesis" in window)) {
+        return;
+    }
+
+    speechSynthesis.cancel();
+
+    const answer = display.value;
+
+    const utterance = new SpeechSynthesisUtterance(
+        "The answer is " + answer
+    );
+
+    utterance.lang = "en-KE";
+    utterance.rate = 0.95;
+    utterance.pitch = 1;
+
+    speechSynthesis.speak(utterance);
+}
+
+</script>
+
+<div id="qrModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;color:#111;border-radius:18px;padding:22px;max-width:350px;width:100%;text-align:center;">
+    <h2>📷 Scan to Install NovaCalc</h2>
+    <p style="font-size:13px;color:#666;margin:8px 0;">Open camera, scan this code</p>
+    <img id="qrImg" src="" style="width:220px;height:220px;border-radius:12px;">
+    <p id="qrLink" style="font-size:12px;word-break:break-all;margin:10px 0;color:#7c3aed;"></p>
+    <button onclick="closeQR()" style="width:100%;padding:12px;border:none;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer;">Close</button>
+  </div>
+</div>
+
+<script>
+function showQR(){
+  const url = location.href;
+  document.getElementById('qrImg').src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(url);
+  document.getElementById('qrLink').textContent = url;
+  document.getElementById('qrModal').style.display = 'flex';
+}
+function closeQR(){ document.getElementById('qrModal').style.display = 'none'; }
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(() => {
+                console.log("NovaCalc offline support activated!");
+            })
+            .catch(error => {
+                console.error("Service Worker registration failed:", error);
+            });
+    });
+}
+</script>
+
+</body>
+</html>

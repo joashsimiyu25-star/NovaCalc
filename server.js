@@ -2,7 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const axios = require("axios");
-const db = require("./database");
+const { db, initializeDatabase } = require("./database");
 
 const app = express();
 
@@ -151,10 +151,13 @@ app.post("/api/mpesa/pay", async (req, res) => {
         ).toString("base64");
 
         // Save the order before requesting payment
-        const order = db.prepare(`
-            INSERT INTO orders (phone, amount, status)
-            VALUES (?, ?, 'PENDING')
-        `).run(phone, 500);
+        const orderResult = await db.query(`
+    INSERT INTO orders (phone, amount, status)
+    VALUES ($1, $2, 'PENDING')
+    RETURNING id
+`, [phone, 500]);
+
+const orderId = orderResult.rows[0].id;
 
         const response = await axios.post(
             "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
@@ -195,22 +198,22 @@ app.post("/api/mpesa/pay", async (req, res) => {
             );
         }
 
-        db.prepare(`
-            UPDATE orders
-            SET checkoutRequestId = ?,
-                merchantRequestId = ?
-            WHERE id = ?
-        `).run(
-            data.CheckoutRequestID,
-            data.MerchantRequestID,
-            order.lastInsertRowid
-        );
+        await db.query(`
+    UPDATE orders
+    SET "checkoutRequestId" = $1,
+        "merchantRequestId" = $2
+    WHERE id = $3
+`, [
+    data.CheckoutRequestID,
+    data.MerchantRequestID,
+    orderId
+]);
 
-        res.json({
-            success: true,
-            message: "Payment request sent. Check your phone.",
-            checkoutRequestId: data.CheckoutRequestID
-        });
+res.json({
+    success: true,
+    message: "Payment request sent. Check your phone.",
+    checkoutRequestId: data.CheckoutRequestID
+});
 
     } catch (error) {
 
@@ -250,10 +253,12 @@ app.post("/api/mpesa/callback", (req, res) => {
     (async () => {
 
         try {
-            const order = db.prepare(`
-                SELECT * FROM orders
-                WHERE checkoutRequestId = ?
-            `).get(checkoutId);
+            const orderResult = await db.query(`
+    SELECT * FROM orders
+    WHERE "checkoutRequestId" = $1
+`, [checkoutId]);
+
+const order = orderResult.rows[0];
 
             if (!order || order.status === "PAID") {
                 return;
@@ -262,12 +267,12 @@ app.post("/api/mpesa/callback", (req, res) => {
             // Customer cancelled or payment failed
             if (Number(callback.ResultCode) !== 0) {
 
-                db.prepare(`
-                    UPDATE orders
-                    SET status = 'FAILED'
-                    WHERE checkoutRequestId = ?
-                    AND status != 'PAID'
-                `).run(checkoutId);
+                await db.query(`
+    UPDATE orders
+    SET status = 'FAILED'
+    WHERE "checkoutRequestId" = $1
+    AND status != 'PAID'
+`, [checkoutId]);
 
                 console.log("Payment failed:", checkoutId);
                 return;
@@ -298,13 +303,13 @@ app.post("/api/mpesa/callback", (req, res) => {
 
             if (Number(verification.ResultCode) === 0) {
 
-                db.prepare(`
-                    UPDATE orders
-                    SET mpesaReceipt = ?,
-                        status = 'PAID'
-                    WHERE checkoutRequestId = ?
-                    AND status != 'PAID'
-                `).run(receipt, checkoutId);
+                await db.query(`
+    UPDATE orders
+    SET "mpesaReceipt" = $1,
+        status = 'PAID'
+    WHERE "checkoutRequestId" = $2
+    AND status != 'PAID'
+`, [receipt, checkoutId]);
 
                 console.log("VERIFIED PAYMENT:", receipt);
 
@@ -329,6 +334,13 @@ app.post("/api/mpesa/callback", (req, res) => {
 
 });
 
-app.listen(PORT, () => {
-    console.log(`NovaCalc server running on port ${PORT}`);
-});
+initializeDatabase()
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`NovaCalc server running on port ${PORT}`);
+        });
+    })
+    .catch(error => {
+        console.error("Database initialization failed:", error);
+        process.exit(1);
+    });

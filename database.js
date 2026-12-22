@@ -1,22 +1,28 @@
-const Database = require("better-sqlite3");
+const { Pool } = require("pg");
 
-const db = new Database("novacalc.db");
+const db = new Pool({
+    connectionString: process.env.DATABASE_URL
+});
 
-db.pragma("journal_mode = WAL");
+async function initializeDatabase() {
 
-db.exec(`
-    CREATE TABLE IF NOT EXISTS orders (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        phone TEXT NOT NULL,
-        amount INTEGER NOT NULL,
-        checkoutRequestId TEXT,
-        merchantRequestId TEXT,
-        mpesaReceipt TEXT,
-        status TEXT DEFAULT 'PENDING',
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
-    );
-`);
+    await db.query(`
+        CREATE TABLE IF NOT EXISTS orders (
+            id SERIAL PRIMARY KEY,
+            phone TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            "checkoutRequestId" TEXT,
+            "merchantRequestId" TEXT,
+            "mpesaReceipt" TEXT,
+            status TEXT DEFAULT 'PENDING',
+            "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    `);
 
-console.log("NovaCalc payment database initialized!");
+    console.log("NovaCalc PostgreSQL database initialized!");
+}
 
-module.exports = db;
+module.exports = {
+    db,
+    initializeDatabase
+};

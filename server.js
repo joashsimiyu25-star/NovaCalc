@@ -232,6 +232,41 @@ res.json({
     }
 });
 
+// Check M-Pesa payment status
+app.get("/api/mpesa/status/:checkoutRequestId", async (req, res) => {
+
+    try {
+        const checkoutId = req.params.checkoutRequestId;
+
+        const result = await db.query(`
+            SELECT status
+            FROM orders
+            WHERE "checkoutRequestId" = $1
+        `, [checkoutId]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Payment record not found."
+            });
+        }
+
+        res.json({
+            success: true,
+            status: result.rows[0].status
+        });
+
+    } catch (error) {
+
+        console.error("Payment status error:", error.message);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to check payment status."
+        });
+    }
+});
+
 // RECEIVE SAFARICOM PAYMENT CALLBACK
 app.post("/api/mpesa/callback", (req, res) => {
 

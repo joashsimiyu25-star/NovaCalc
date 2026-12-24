@@ -319,7 +319,12 @@ app.post("/api/license/activate", async (req, res) => {
 
         const deviceId = String(req.body.deviceId || "").trim();
 
-        if (!licenseKey || !deviceId) {
+        if (
+    !licenseKey ||
+    !deviceId ||
+    deviceId.length < 20 ||
+    deviceId.length > 100
+) {
             return res.status(400).json({
                 success: false,
                 message: "Licence key and device ID are required."
@@ -377,7 +382,12 @@ app.post("/api/license/verify", async (req, res) => {
 
         const deviceId = String(req.body.deviceId || "").trim();
 
-        if (!licenseKey || !deviceId) {
+        if (
+    !licenseKey ||
+    !deviceId ||
+    deviceId.length < 20 ||
+    deviceId.length > 100
+) {
             return res.status(400).json({
                 success: false,
                 message: "Licence key and device ID are required."

@@ -2835,7 +2835,9 @@ async function checkNovaCalcLicense() {
             }
         );
 
-        const data = await response.json();
+        if (!response.ok) {
+    throw new Error("Licence verification failed.");
+}
 
         if (data.success) {
             overlay.style.display = "none";

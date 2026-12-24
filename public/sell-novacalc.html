@@ -214,6 +214,7 @@ async function payNow() {
         }
 
         const checkoutId = data.checkoutRequestId;
+        const deliveryToken = data.deliveryToken;
 
         msg.textContent = "STK Push sent! Complete payment on your phone...";
         msg.style.color = "#166534";
@@ -224,11 +225,20 @@ async function payNow() {
             await new Promise(resolve => setTimeout(resolve, 3000));
 
             const statusResponse = await fetch(
-                "https://novacalc-1.onrender.com/api/mpesa/status/" +
-                encodeURIComponent(checkoutId)
-            );
+    "https://novacalc-1.onrender.com/api/mpesa/status/" +
+    encodeURIComponent(checkoutId),
+    {
+        method: "GET",
+        headers: {
+            "x-delivery-token": deliveryToken
+        }
+    }
+);
 
             const statusData = await statusResponse.json();
+            if (!statusResponse.ok || !statusData.success) {
+    throw new Error(statusData.message || "Unable to verify payment status.");
+}
 
             if (statusData.status === "PAID") {
 

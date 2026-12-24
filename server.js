@@ -170,11 +170,18 @@ app.post("/api/mpesa/pay", async (req, res) => {
         ).toString("base64");
 
         // Save the order before requesting payment
-        const orderResult = await db.query(`
-    INSERT INTO orders (phone, amount, status)
-    VALUES ($1, $2, 'PENDING')
+        const deliveryToken = crypto.randomBytes(32).toString("hex");
+
+const orderResult = await db.query(`
+    INSERT INTO orders (
+        phone,
+        amount,
+        status,
+        "deliveryToken"
+    )
+    VALUES ($1, $2, 'PENDING', $3)
     RETURNING id
-`, [phone, 500]);
+`, [phone, 500, deliveryToken]);
 
 const orderId = orderResult.rows[0].id;
 
@@ -230,7 +237,8 @@ PhoneNumber: phone,
 res.json({
     success: true,
     message: "Payment request sent. Check your phone.",
-    checkoutRequestId: data.CheckoutRequestID
+    checkoutRequestId: data.CheckoutRequestID,
+    deliveryToken: deliveryToken
 });
 
     } catch (error) {
@@ -247,11 +255,20 @@ res.json({
     }
 });
 
-// Check M-Pesa payment status
+
+// SECURE PAYMENT STATUS AND LICENCE DELIVERY
 app.get("/api/mpesa/status/:checkoutRequestId", async (req, res) => {
 
     try {
         const checkoutId = req.params.checkoutRequestId;
+        const deliveryToken = req.get("x-delivery-token");
+
+        if (!deliveryToken) {
+            return res.status(401).json({
+                success: false,
+                message: "Order verification required."
+            });
+        }
 
         const result = await db.query(`
             SELECT
@@ -261,7 +278,8 @@ app.get("/api/mpesa/status/:checkoutRequestId", async (req, res) => {
             LEFT JOIN licenses
             ON orders.id = licenses."orderId"
             WHERE orders."checkoutRequestId" = $1
-        `, [checkoutId]);
+            AND orders."deliveryToken" = $2
+        `, [checkoutId, deliveryToken]);
 
         if (result.rows.length === 0) {
             return res.status(404).json({

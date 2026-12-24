@@ -15,11 +15,17 @@ async function initializeDatabase() {
             amount INTEGER NOT NULL,
             "checkoutRequestId" TEXT,
             "merchantRequestId" TEXT,
+            "deliveryToken" TEXT,
             "mpesaReceipt" TEXT,
             status TEXT DEFAULT 'PENDING',
             "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
     `);
+
+    await db.query(`
+    ALTER TABLE orders
+    ADD COLUMN IF NOT EXISTS "deliveryToken" TEXT;
+`);
 
     await db.query(`
         CREATE TABLE IF NOT EXISTS licenses (

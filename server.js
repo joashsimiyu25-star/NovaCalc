@@ -430,7 +430,7 @@ app.post("/api/license/verify", async (req, res) => {
 
 // RECEIVE SAFARICOM PAYMENT CALLBACK
 app.post("/api/mpesa/callback", (req, res) => {
-    console.log("MPESA CALLBACK RECEIVED:", JSON.stringify(req.body));
+    console.log("M-PESA callback received.");
 
     const callback = req.body?.Body?.stkCallback;
 

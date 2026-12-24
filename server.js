@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
+const path = require("path");
 const axios = require("axios");
 const cors = require("cors");
 const crypto = require("crypto");
@@ -11,6 +12,14 @@ const app = express();
 app.use(cors());
 
 app.use(express.json());
+
+// SERVE NOVACALC WEBSITE FILES
+app.use(express.static(path.join(__dirname, "public")));
+
+// OPEN CALCULATOR AS THE HOME PAGE
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "calculator.html"));
+});
 
 const PORT = process.env.PORT || 3000;
 

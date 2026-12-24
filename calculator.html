@@ -2646,5 +2646,214 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 
+<!-- NOVACALC LICENCE ACTIVATION -->
+<div id="licenseOverlay" style="
+    position:fixed;
+    inset:0;
+    background:#0f172a;
+    z-index:99999;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+">
+
+    <div style="
+        background:#1e293b;
+        padding:30px;
+        border-radius:18px;
+        width:100%;
+        max-width:380px;
+        text-align:center;
+        color:white;
+    ">
+
+        <h2 style="color:#a78bfa;">NovaCalc</h2>
+
+        <h3>Activate Your Calculator</h3>
+
+        <p style="color:#cbd5e1;font-size:14px;">
+            Enter your KSh 500 purchase licence key to unlock NovaCalc.
+        </p>
+
+        <input
+            type="text"
+            id="licenseKeyInput"
+            placeholder="Enter licence key"
+            style="
+                width:100%;
+                padding:14px;
+                margin:15px 0;
+                border-radius:10px;
+                border:1px solid #475569;
+                background:#0f172a;
+                color:white;
+                box-sizing:border-box;
+            "
+        >
+
+        <button
+            onclick="activateNovaCalc()"
+            id="activateBtn"
+            style="
+                width:100%;
+                padding:14px;
+                background:#8b5cf6;
+                color:white;
+                border:none;
+                border-radius:10px;
+                font-weight:bold;
+                cursor:pointer;
+            "
+        >
+            Activate NovaCalc
+        </button>
+
+        <p id="licenseMessage"
+           style="font-size:13px;margin-top:15px;">
+        </p>
+
+    </div>
+</div>
+
+<script>
+const NOVACALC_API = "https://novacalc-1.onrender.com";
+
+function getNovaDeviceId() {
+
+    let deviceId = localStorage.getItem("novacalc_device_id");
+
+    if (!deviceId) {
+        deviceId = crypto.randomUUID();
+
+        localStorage.setItem(
+            "novacalc_device_id",
+            deviceId
+        );
+    }
+
+    return deviceId;
+}
+
+async function activateNovaCalc() {
+
+    const keyInput = document.getElementById("licenseKeyInput");
+    const message = document.getElementById("licenseMessage");
+    const button = document.getElementById("activateBtn");
+
+    const licenseKey = keyInput.value.trim();
+
+    if (!licenseKey) {
+        message.textContent = "Please enter your licence key.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Activating...";
+    message.textContent = "";
+
+    try {
+
+        const response = await fetch(
+            NOVACALC_API + "/api/license/activate",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    licenseKey: licenseKey,
+                    deviceId: getNovaDeviceId()
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message);
+        }
+
+        localStorage.setItem(
+            "novacalc_license_key",
+            licenseKey.toUpperCase()
+        );
+
+        message.style.color = "#4ade80";
+        message.textContent = "NovaCalc activated successfully!";
+
+        setTimeout(() => {
+            document.getElementById("licenseOverlay").style.display = "none";
+        }, 1000);
+
+    } catch (error) {
+
+        message.style.color = "#f87171";
+        message.textContent = error.message || "Activation failed.";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Activate NovaCalc";
+    }
+}
+</script>
+
+<script>
+async function checkNovaCalcLicense() {
+
+    const overlay = document.getElementById("licenseOverlay");
+
+    const licenseKey = localStorage.getItem(
+        "novacalc_license_key"
+    );
+
+    if (!licenseKey) {
+        overlay.style.display = "flex";
+        return;
+    }
+
+    overlay.style.display = "flex";
+
+    const message = document.getElementById("licenseMessage");
+
+    message.textContent = "Verifying your licence...";
+
+    try {
+
+        const response = await fetch(
+            NOVACALC_API + "/api/license/verify",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    licenseKey: licenseKey,
+                    deviceId: getNovaDeviceId()
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (data.success) {
+            overlay.style.display = "none";
+        } else {
+            localStorage.removeItem("novacalc_license_key");
+            message.textContent = "Please activate NovaCalc again.";
+        }
+
+    } catch (error) {
+
+        message.textContent =
+            "Unable to verify your licence. Check your internet connection.";
+
+    }
+}
+
+checkNovaCalcLicense();
+</script>
+
 </body>
 </html>

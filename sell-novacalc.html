@@ -231,10 +231,20 @@ async function payNow() {
             const statusData = await statusResponse.json();
 
             if (statusData.status === "PAID") {
-                msg.textContent = "Payment successfully verified! Thank you for purchasing NovaCalc.";
-                msg.style.color = "#16a34a";
-                return;
-            }
+
+    msg.innerHTML = `
+        <div style="padding:15px; background:#dcfce7; border-radius:10px; color:#166534;">
+            <h3>Payment Successful!</h3>
+            <p>Your NovaCalc licence key:</p>
+            <strong style="font-size:18px; word-break:break-all;">
+                ${statusData.licenseKey || "Preparing your licence..."}
+            </strong>
+            <p>Save this key safely. It is for one device only.</p>
+        </div>
+    `;
+
+    return;
+}
 
             if (statusData.status === "FAILED") {
                 msg.textContent = "Payment was cancelled or failed. You can try again.";

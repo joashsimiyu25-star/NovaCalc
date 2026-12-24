@@ -3,6 +3,7 @@ require("dotenv").config();
 const express = require("express");
 const axios = require("axios");
 const cors = require("cors");
+const crypto = require("crypto");
 const { db, initializeDatabase } = require("./database");
 
 const app = express();
@@ -12,6 +13,12 @@ app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
+
+function generateLicenseKey() {
+    return "NOVA-" + crypto.randomBytes(16)
+        .toString("hex")
+        .toUpperCase();
+}
 
 // Generate Safaricom access token
 async function getMpesaToken() {
@@ -23,7 +30,7 @@ async function getMpesaToken() {
         .toString("base64");
 
     const response = await axios.get(
-        "https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials",
+        "https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials",
         {
             headers: {
                 Authorization: `Basic ${credentials}`
@@ -79,7 +86,7 @@ async function verifyStkPayment(checkoutRequestId) {
     ).toString("base64");
 
     const response = await axios.post(
-        "https://sandbox.safaricom.co.ke/mpesa/stkpushquery/v1/query",
+        "https://api.safaricom.co.ke/mpesa/stkpushquery/v1/query",
 
         {
             BusinessShortCode: shortcode,
@@ -163,7 +170,7 @@ app.post("/api/mpesa/pay", async (req, res) => {
 const orderId = orderResult.rows[0].id;
 
         const response = await axios.post(
-            "https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
+            "https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
 
             {
                 BusinessShortCode: shortcode,
@@ -175,9 +182,8 @@ const orderId = orderResult.rows[0].id;
 
                 Amount: 500,
                 PartyA: phone,
-                PartyB: shortcode,
-                PhoneNumber: phone,
-
+PartyB: process.env.MPESA_TILL_NUMBER,
+PhoneNumber: phone,
                 CallBackURL:
                     process.env.MPESA_CALLBACK_URL,
 
@@ -239,9 +245,13 @@ app.get("/api/mpesa/status/:checkoutRequestId", async (req, res) => {
         const checkoutId = req.params.checkoutRequestId;
 
         const result = await db.query(`
-            SELECT status
+            SELECT
+                orders.status,
+                licenses."licenseKey"
             FROM orders
-            WHERE "checkoutRequestId" = $1
+            LEFT JOIN licenses
+            ON orders.id = licenses."orderId"
+            WHERE orders."checkoutRequestId" = $1
         `, [checkoutId]);
 
         if (result.rows.length === 0) {
@@ -251,9 +261,14 @@ app.get("/api/mpesa/status/:checkoutRequestId", async (req, res) => {
             });
         }
 
+        const order = result.rows[0];
+
         res.json({
             success: true,
-            status: result.rows[0].status
+            status: order.status,
+            licenseKey: order.status === "PAID"
+                ? order.licenseKey
+                : null
         });
 
     } catch (error) {
@@ -263,6 +278,115 @@ app.get("/api/mpesa/status/:checkoutRequestId", async (req, res) => {
         res.status(500).json({
             success: false,
             message: "Unable to check payment status."
+        });
+    }
+});
+
+// ACTIVATE NOVACALC LICENCE ON ONE DEVICE
+app.post("/api/license/activate", async (req, res) => {
+
+    try {
+        const licenseKey = String(req.body.licenseKey || "")
+            .trim()
+            .toUpperCase();
+
+        const deviceId = String(req.body.deviceId || "").trim();
+
+        if (!licenseKey || !deviceId) {
+            return res.status(400).json({
+                success: false,
+                message: "Licence key and device ID are required."
+            });
+        }
+
+        const result = await db.query(`
+            UPDATE licenses
+            SET status = 'ACTIVE',
+                "deviceId" = $2,
+                "activatedAt" = COALESCE("activatedAt", CURRENT_TIMESTAMP)
+            FROM orders
+            WHERE licenses."orderId" = orders.id
+            AND licenses."licenseKey" = $1
+            AND orders.status = 'PAID'
+            AND (
+                licenses.status = 'UNACTIVATED'
+                OR (
+                    licenses.status = 'ACTIVE'
+                    AND licenses."deviceId" = $2
+                )
+            )
+            RETURNING licenses."licenseKey"
+        `, [licenseKey, deviceId]);
+
+        if (result.rows.length === 0) {
+            return res.status(403).json({
+                success: false,
+                message: "Invalid licence key or this licence is already activated on another device."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "NovaCalc activated successfully!"
+        });
+
+    } catch (error) {
+        console.error("Licence activation error:", error.message);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to activate licence."
+        });
+    }
+});
+
+// VERIFY NOVACALC LICENCE
+app.post("/api/license/verify", async (req, res) => {
+
+    try {
+        const licenseKey = String(req.body.licenseKey || "")
+            .trim()
+            .toUpperCase();
+
+        const deviceId = String(req.body.deviceId || "").trim();
+
+        if (!licenseKey || !deviceId) {
+            return res.status(400).json({
+                success: false,
+                message: "Licence key and device ID are required."
+            });
+        }
+
+        const result = await db.query(`
+            SELECT licenses.id
+            FROM licenses
+            JOIN orders
+            ON licenses."orderId" = orders.id
+            WHERE licenses."licenseKey" = $1
+            AND licenses."deviceId" = $2
+            AND licenses.status = 'ACTIVE'
+            AND orders.status = 'PAID'
+        `, [licenseKey, deviceId]);
+
+        if (result.rows.length === 0) {
+            return res.status(403).json({
+                success: false,
+                message: "Licence verification failed."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Licence verified."
+        });
+
+    } catch (error) {
+
+        console.error("Licence verification error:", error.message);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to verify licence."
         });
     }
 });
@@ -328,10 +452,10 @@ const order = orderResult.rows[0];
             const phone = String(getItem("PhoneNumber") || "");
 
             if (
-                !receipt ||
-                amount !== 500 ||
-                phone !== order.phone
-            ) {
+    !receipt ||
+    amount !== Number(order.amount) ||
+    phone !== order.phone
+) {
                 console.error("Payment details mismatch:", checkoutId);
                 return;
             }
@@ -341,6 +465,22 @@ const order = orderResult.rows[0];
                 await verifyStkPayment(checkoutId);
 
             if (Number(verification.ResultCode) === 0) {
+
+                const licenseKey = generateLicenseKey();
+
+await db.query(`
+    INSERT INTO licenses (
+        "orderId",
+        "licenseKey",
+        phone
+    )
+    VALUES ($1, $2, $3)
+    ON CONFLICT ("orderId") DO NOTHING
+`, [
+    order.id,
+    licenseKey,
+    order.phone
+]);
 
                 await db.query(`
     UPDATE orders
